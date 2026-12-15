@@ -10,12 +10,12 @@ import path from 'path';
 
 const mode = process.argv[2] === 'build' ? 'build' : 'start';
 const root = process.cwd();
-const env = { ...process.env, NODE_ENV: 'production' };
+const env = { ...process.env, NODE_ENV: 'production', HOSTNAME: '0.0.0.0' };
 const localBin = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'next.cmd' : 'next');
 const cmd = fs.existsSync(localBin) ? localBin : (process.platform === 'win32' ? 'npx.cmd' : 'npx');
 const modeArgs =
   mode === 'start'
-    ? ['start', '-H', env.HOSTNAME || '0.0.0.0', '-p', String(env.PORT || '3000')]
+    ? ['start', '-H', '0.0.0.0', '-p', String(env.PORT || '3000')]
     : ['build'];
 const args = fs.existsSync(localBin) ? modeArgs : ['next', ...modeArgs];
 
