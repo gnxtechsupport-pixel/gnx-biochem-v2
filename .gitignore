@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Next.js build output & deployment bundles
+.next/
+out/
+dist-cpanel/
+*.zip
+tsconfig.tsbuildinfo
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Embedded database, IIS config, source design archives & runtime logs
+data/
+logs/
+*.log
+web.config
+GNX_Website_v18_4 (1)/
+
+# OS / IDE
+.vscode/
+.DS_Store
+Thumbs.db
