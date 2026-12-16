@@ -103,10 +103,10 @@ export default function PoliciesPage() {
       <div className="wrap" style={{ padding: '36px 20px 70px', maxWidth: 920 }}>
         <div className="pol-nav">
           <Link href="/faq">{t('f_faq')}</Link>
-          <a href="#shipping">{t('pol_ship')}</a>
-          <a href="#returns">{t('pol_ref')}</a>
-          <a href="#privacy">{t('pol_priv')}</a>
-          <a href="#terms">{t('pol_terms')}</a>
+          <Link href="/shipping">{t('pol_ship')}</Link>
+          <Link href="/returns">{t('pol_ref')}</Link>
+          <Link href="/privacy">{t('pol_priv')}</Link>
+          <Link href="/terms">{t('pol_terms')}</Link>
           <a href="#grievance">{t('pol_griev')}</a>
         </div>
 

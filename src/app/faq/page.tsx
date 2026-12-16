@@ -135,10 +135,10 @@ export default function FaqPage() {
           <Link href="/faq" className="on">
             {t('f_faq')}
           </Link>
-          <Link href="/policies#shipping">{t('f_shipping')}</Link>
-          <Link href="/policies#returns">{t('f_returns')}</Link>
-          <Link href="/policies#privacy">{t('f_privacy')}</Link>
-          <Link href="/policies#terms">{t('f_terms')}</Link>
+          <Link href="/shipping">{t('f_shipping')}</Link>
+          <Link href="/returns">{t('f_returns')}</Link>
+          <Link href="/privacy">{t('f_privacy')}</Link>
+          <Link href="/terms">{t('f_terms')}</Link>
         </nav>
 
         <article className="legal-body">

@@ -222,7 +222,7 @@ export function MessagingStudio({
                   {renderedEmailBody}
                 </div>
                 <div style={{ background: '#f6f2e8', padding: '10px 16px', fontSize: 11, color: '#5a6654', borderTop: '1px solid #e4decd' }}>
-                  GNX Agro Biochem Pvt. Ltd. · GSTIN: 27AAJCG0045R1Z7 · FCO: LCFWD2022100814 · +91 84228 44244
+                  GNX Agro Biochem Pvt. Ltd. · GSTIN: 27AAJCG0045R1Z7 · FCO: LCFWD2022100814 · +91 90764 17777
                 </div>
               </div>
             )}

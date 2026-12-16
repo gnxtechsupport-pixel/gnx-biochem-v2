@@ -352,6 +352,51 @@ async function createAndInitClient(): Promise<PgClientLike> {
     await client.query(
       `UPDATE product_packs SET price = 750 WHERE product_id = 'novel' AND size = '500 ml' AND price = 751`
     );
+
+    // Replace legacy phone number (+91 84228 44244 / 8422844244) in existing blogs & notification templates
+    const { rows: blogRows } = await client.query<{
+      slug: string;
+      body_en: string;
+      faq_en: unknown;
+      translations: unknown;
+    }>(`SELECT slug, body_en, faq_en, translations FROM blogs`);
+    for (const b of blogRows) {
+      const bodyStr = String(b.body_en || '');
+      const faqStr = typeof b.faq_en === 'string' ? b.faq_en : JSON.stringify(b.faq_en ?? []);
+      const trStr = typeof b.translations === 'string' ? b.translations : JSON.stringify(b.translations ?? {});
+      if (bodyStr.includes('84228') || faqStr.includes('84228') || trStr.includes('84228')) {
+        const nextBody = bodyStr.replaceAll('+91 84228 44244', '+91 90764 17777').replaceAll('8422844244', '9076417777');
+        const nextFaq = faqStr.replaceAll('+91 84228 44244', '+91 90764 17777').replaceAll('8422844244', '9076417777');
+        const nextTr = trStr.replaceAll('+91 84228 44244', '+91 90764 17777').replaceAll('8422844244', '9076417777');
+        await client.query(
+          `UPDATE blogs SET body_en = $1, faq_en = $2::jsonb, translations = $3::jsonb WHERE slug = $4`,
+          [nextBody, nextFaq, nextTr, b.slug]
+        );
+      }
+    }
+
+    const { rows: tplRows } = await client.query<{
+      event_key: string;
+      email_body: string;
+      whatsapp_text: string;
+      sms_text: string;
+    }>(`SELECT event_key, email_body, whatsapp_text, sms_text FROM notification_templates`);
+    for (const t of tplRows) {
+      const e = String(t.email_body || '');
+      const w = String(t.whatsapp_text || '');
+      const s = String(t.sms_text || '');
+      if (e.includes('84228') || w.includes('84228') || s.includes('84228')) {
+        await client.query(
+          `UPDATE notification_templates SET email_body = $1, whatsapp_text = $2, sms_text = $3 WHERE event_key = $4`,
+          [
+            e.replaceAll('+91 84228 44244', '+91 90764 17777').replaceAll('8422844244', '9076417777'),
+            w.replaceAll('+91 84228 44244', '+91 90764 17777').replaceAll('8422844244', '9076417777'),
+            s.replaceAll('+91 84228 44244', '+91 90764 17777').replaceAll('8422844244', '9076417777'),
+            t.event_key,
+          ]
+        );
+      }
+    }
   } catch (repairErr) {
     console.warn('[GNX DB] Non-fatal catalog repair notice:', repairErr);
   }
@@ -1246,6 +1291,44 @@ export async function dbUpdateCustomerProfile(
     [cur.phone, next.name, next.email, next.crop, next.acres, next.gstin, JSON.stringify(next.addresses), JSON.stringify(next.wishlist)]
   );
   return next;
+}
+
+export async function dbUpsertCustomerFromOrder(customer: Order['customer']): Promise<CustomerProfile> {
+  const phone = String(customer.phone || '').replace(/\D/g, '').slice(-10);
+  const cur = await dbGetCustomerProfile(phone);
+  const cleanAddr = String(customer.address || '').trim();
+  const cleanPin = String(customer.pincode || '').trim();
+  const hasSameAddr = cur.addresses.some(
+    a =>
+      a.address.trim().toLowerCase() === cleanAddr.toLowerCase() &&
+      String(a.pincode || '').trim() === cleanPin
+  );
+  const nextAddresses: SavedAddress[] =
+    cleanAddr && !hasSameAddr
+      ? [
+          ...cur.addresses,
+          {
+            id: 'addr-' + Date.now(),
+            label: cur.addresses.length === 0 ? 'Primary Farm / Home' : `Delivery (${customer.city || cleanPin})`,
+            name: customer.name || cur.name,
+            phone,
+            address: cleanAddr,
+            city: customer.city || '',
+            state: customer.state || '',
+            pincode: cleanPin,
+            isDefault: cur.addresses.length === 0,
+          },
+        ]
+      : cur.addresses;
+
+  return dbUpdateCustomerProfile(phone, {
+    name: cur.name || customer.name || '',
+    email: cur.email || customer.email || '',
+    crop: cur.crop || customer.crop || '',
+    acres: cur.acres || customer.acres || '',
+    gstin: cur.gstin || customer.gstin || '',
+    addresses: nextAddresses,
+  });
 }
 
 export async function dbGetReturnRequests(phone?: string): Promise<ReturnRequest[]> {

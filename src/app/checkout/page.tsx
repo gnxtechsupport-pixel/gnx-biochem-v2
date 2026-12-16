@@ -22,7 +22,7 @@ declare global {
 }
 
 export default function CheckoutPage() {
-  const { lang, cart, t, clearCart, customerProfile } = useStore();
+  const { lang, cart, t, clearCart, customerToken, customerProfile, setCustomerSession } = useStore();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -34,6 +34,10 @@ export default function CheckoutPage() {
   const [acres, setAcres] = useState('');
   const [gstin, setGstin] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'ONLINE' | 'COD'>('ONLINE');
+  const [codOtpSent, setCodOtpSent] = useState(false);
+  const [codOtpInput, setCodOtpInput] = useState('');
+  const [codOtpMsg, setCodOtpMsg] = useState('');
+  const [codOtpBusy, setCodOtpBusy] = useState(false);
   const [couponInput, setCouponInput] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
@@ -95,34 +99,87 @@ export default function CheckoutPage() {
     refreshQuote();
   }, [refreshQuote]);
 
+  const cleanCheckoutPhone = phone.replace(/\D/g, '').slice(-10);
+  const isCodPhoneVerified = Boolean(customerToken && customerProfile?.phone && customerProfile.phone === cleanCheckoutPhone);
+
+  const sendCodOtp = async (mobile10: string) => {
+    setCodOtpBusy(true);
+    setErr('');
+    setCodOtpMsg('');
+    try {
+      const r = await fetch('/api/customer/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: mobile10 }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        setErr(d.error || 'Could not send OTP to your mobile number.');
+        return false;
+      }
+      setCodOtpSent(true);
+      setCodOtpInput('');
+      setCodOtpMsg(d.message || `6-digit OTP sent to +91 ${mobile10}`);
+      return true;
+    } finally {
+      setCodOtpBusy(false);
+    }
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanPhone = phone.replace(/\D/g, '').slice(-10);
     const cleanPin = pincode.replace(/\D/g, '');
-    if (!name.trim() || cleanPhone.length !== 10 || !address.trim() || !/^[1-9]\d{5}$/.test(cleanPin)) {
-      setErr('Please enter Name, valid 10-digit Mobile Number, Full Address, and 6-digit Pincode.');
+    if (!name.trim() || !/^[6-9]\d{9}$/.test(cleanPhone) || !address.trim() || !/^[1-9]\d{5}$/.test(cleanPin)) {
+      setErr('Please enter Name, valid 10-digit Indian Mobile Number (starting with 6–9), Full Address, and 6-digit Pincode.');
       return;
     }
+
+    // Require mobile OTP verification for guest COD orders to prevent fake COD orders
+    if (paymentMethod === 'COD' && !isCodPhoneVerified) {
+      if (!codOtpSent) {
+        await sendCodOtp(cleanPhone);
+        return;
+      }
+      if (!/^\d{6}$/.test(codOtpInput.trim())) {
+        setErr('Please enter the 6-digit OTP sent to your mobile number to confirm your COD order.');
+        return;
+      }
+    }
+
     const customer = { name: name.trim(), phone: cleanPhone, email: email.trim(), address: address.trim(), city: city.trim(), state: state.trim(), pincode: cleanPin, crop: crop.trim(), acres: acres.trim(), gstin: gstin.trim().toUpperCase() };
     try { localStorage.setItem('gnxUser', JSON.stringify(customer)); } catch { /* ignore */ }
 
     setSubmitting(true);
     setErr('');
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (customerToken) headers.Authorization = `Bearer ${customerToken}`;
       const r = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           customer,
           items: cart.map(i => ({ id: i.id, size: i.size, qty: i.qty })),
           couponCode,
           paymentMethod,
+          ...(paymentMethod === 'COD' && !isCodPhoneVerified ? { codOtp: codOtpInput.trim() } : {}),
         }),
       });
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Order creation failed');
+      if (!r.ok) {
+        if (data.requiresCodOtp && !codOtpSent) {
+          await sendCodOtp(cleanPhone);
+          setSubmitting(false);
+          return;
+        }
+        throw new Error(data.error || 'Order creation failed');
+      }
 
       if (paymentMethod === 'COD') {
+        if (data.customerToken && data.customerProfile) {
+          setCustomerSession(data.customerToken, data.customerProfile);
+        }
         clearCart();
         setPlacedOrder(data.order);
         setSubmitting(false);
@@ -161,6 +218,9 @@ export default function CheckoutPage() {
               });
               const vd = await vr.json();
               if (vr.ok && vd.ok) {
+                if (vd.customerToken && vd.customerProfile) {
+                  setCustomerSession(vd.customerToken, vd.customerProfile);
+                }
                 clearCart();
                 setPlacedOrder(vd.order);
               } else {
@@ -193,6 +253,9 @@ export default function CheckoutPage() {
         });
         const vd = await vr.json();
         if (vr.ok) {
+          if (vd.customerToken && vd.customerProfile) {
+            setCustomerSession(vd.customerToken, vd.customerProfile);
+          }
           clearCart();
           setPlacedOrder(vd.order || data.order);
         } else {
@@ -211,7 +274,7 @@ export default function CheckoutPage() {
 
   if (placedOrder) {
     const lines = placedOrder.items.map(i => `• ${i.name} (${i.size}) x ${i.qty} — ${formatINR(i.lineTotal)}`).join('\n');
-    const waMsg = `Hi GNX Biochem, I placed Order ${placedOrder.id} (${placedOrder.paymentMethod}).\n\n${lines}\n\nTotal: ${formatINR(placedOrder.pricing.grandTotal)} [WEB]`;
+    const waMsg = `Hi GNX Biochem, I placed Order ${placedOrder.id} (${placedOrder.paymentMethod}).\n\n${lines}\n\nTotal: ${formatINR(placedOrder.pricing.grandTotal)}`;
     return (
       <>
         <div className="wrap checkoutbox">
@@ -227,9 +290,14 @@ export default function CheckoutPage() {
                 <div style={{ textAlign: 'right' }}><b>{formatINR(placedOrder.pricing.grandTotal)}</b><br /><span className="pill green">{placedOrder.paymentStatus}</span></div>
               </div>
             </div>
+            <div style={{ marginTop: 14, padding: '10px 14px', borderRadius: 12, background: '#edf8ea', border: '1px solid rgba(19,136,8,.2)', fontSize: 13.5, color: '#0b5a2a' }}>
+              ✓ Your GNX Kisan Account (<b>+91 {placedOrder.customer.phone}</b>) is ready — view orders &amp; GST invoices anytime in{' '}
+              <Link href="/account" style={{ fontWeight: 700, textDecoration: 'underline', color: '#0b5a2a' }}>{t('f_myacct')}</Link>.
+            </div>
             <div style={{ marginTop: 20, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn" onClick={() => setShowInvoice(true)}>🧾 {t('print_inv')}</button>
               <Link className="btn clay" href={`/track?q=${encodeURIComponent(placedOrder.id)}&phone=${encodeURIComponent(placedOrder.customer.phone)}`}>{t('track_this')}</Link>
+              <Link className="btn ghost" href="/account">{t('f_myacct')}</Link>
               <a className="btn ghost" href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent(waMsg)}`} target="_blank" rel="noopener noreferrer">{t('send_wa')}</a>
             </div>
           </div>
@@ -291,7 +359,25 @@ export default function CheckoutPage() {
               <form name="checkout_form" onSubmit={handlePlaceOrder}>
                 <input placeholder={t('ph_fullname')} value={name} onChange={e => setName(e.target.value)} required />
                 <div className="co-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
-                  <input type="tel" maxLength={10} placeholder={t('ph_mobile10')} value={phone} onChange={e => setPhone(e.target.value)} required />
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    minLength={10}
+                    maxLength={10}
+                    pattern="[6-9][0-9]{9}"
+                    placeholder={t('ph_mobile10')}
+                    value={phone}
+                    onChange={e => {
+                      const next = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      setPhone(next);
+                      if (codOtpSent) {
+                        setCodOtpSent(false);
+                        setCodOtpInput('');
+                        setCodOtpMsg('');
+                      }
+                    }}
+                    required
+                  />
                   <input type="email" placeholder={t('ph_email_opt')} value={email} onChange={e => setEmail(e.target.value)} />
                 </div>
                 <textarea rows={3} placeholder={t('ph_address')} value={address} onChange={e => setAddress(e.target.value)} required />
@@ -309,21 +395,82 @@ export default function CheckoutPage() {
                 <h3 style={{ fontSize: 18, margin: '14px 0 4px' }}>{t('choose_pay')}</h3>
                 <div className="pay-modes">
                   <label className={`pay-opt${paymentMethod === 'ONLINE' ? ' active' : ''}`}>
-                    <input type="radio" checked={paymentMethod === 'ONLINE'} onChange={() => setPaymentMethod('ONLINE')} />
+                    <input
+                      type="radio"
+                      checked={paymentMethod === 'ONLINE'}
+                      onChange={() => {
+                        setPaymentMethod('ONLINE');
+                        setCodOtpSent(false);
+                        setCodOtpInput('');
+                        setErr('');
+                      }}
+                    />
                     <div><strong>{t('pay_online')}</strong><small>{t('pay_online_sub')}</small></div>
                   </label>
                   <label className={`pay-opt${paymentMethod === 'COD' ? ' active' : ''}`}>
-                    <input type="radio" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} />
+                    <input
+                      type="radio"
+                      checked={paymentMethod === 'COD'}
+                      onChange={() => {
+                        setPaymentMethod('COD');
+                        setErr('');
+                      }}
+                    />
                     <div><strong>{t('pay_cod')}</strong><small>{t('pay_cod_sub')}</small></div>
                   </label>
                 </div>
 
+                {paymentMethod === 'COD' && (
+                  <div style={{ margin: '12px 0', padding: '12px 14px', borderRadius: 12, background: isCodPhoneVerified ? '#edf8ea' : '#fff7ed', border: `1px solid ${isCodPhoneVerified ? 'rgba(19,136,8,.25)' : 'rgba(232,112,15,.3)'}`, fontSize: 13.5 }}>
+                    {isCodPhoneVerified ? (
+                      <div style={{ color: '#0b5a2a', fontWeight: 600 }}>
+                        ✓ Mobile <b>+91 {cleanCheckoutPhone}</b> is verified — ready for instant Cash on Delivery checkout.
+                      </div>
+                    ) : !codOtpSent ? (
+                      <div style={{ color: '#9a3412' }}>
+                        🔒 <b>Mobile OTP Verification Required for COD:</b> To prevent fake orders, we verify your mobile number via 6-digit OTP and automatically create your GNX Kisan Account.
+                      </div>
+                    ) : (
+                      <div>
+                        <div style={{ color: '#0b5a2a', fontWeight: 600, marginBottom: 8 }}>
+                          ✓ {codOtpMsg || `6-digit OTP sent to +91 ${cleanCheckoutPhone}`}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                          <input
+                            inputMode="numeric"
+                            maxLength={6}
+                            autoComplete="one-time-code"
+                            placeholder="Enter 6-digit OTP"
+                            value={codOtpInput}
+                            onChange={e => setCodOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            style={{ flex: 1, minWidth: 160, letterSpacing: '0.18em', fontWeight: 700, textAlign: 'center', marginBottom: 0 }}
+                            required
+                          />
+                          <button
+                            type="button"
+                            className="btn ghost"
+                            style={{ padding: '10px 14px', fontSize: 12.5 }}
+                            disabled={codOtpBusy}
+                            onClick={() => sendCodOtp(cleanCheckoutPhone)}
+                          >
+                            {codOtpBusy ? 'Sending…' : 'Resend OTP'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {err && <p className="co-err">{err}</p>}
-                <button className="btn clay block" type="submit" disabled={submitting} style={{ marginTop: 6, fontSize: 16, padding: 15 }}>
-                  {submitting
+                <button className="btn clay block" type="submit" disabled={submitting || codOtpBusy} style={{ marginTop: 6, fontSize: 16, padding: 15 }}>
+                  {submitting || codOtpBusy
                     ? t('processing')
                     : paymentMethod === 'COD'
-                      ? `${t('place_cod')} · ${quote ? formatINR(quote.pricing.grandTotal) : ''}`
+                      ? isCodPhoneVerified
+                        ? `${t('place_cod')} · ${quote ? formatINR(quote.pricing.grandTotal) : ''}`
+                        : codOtpSent
+                          ? `Verify OTP & Confirm COD · ${quote ? formatINR(quote.pricing.grandTotal) : ''}`
+                          : `Verify Mobile via OTP & Place COD · ${quote ? formatINR(quote.pricing.grandTotal) : ''}`
                       : `${t('pay_securely')} · ${quote ? formatINR(quote.pricing.grandTotal) : ''}`}
                 </button>
               </form>

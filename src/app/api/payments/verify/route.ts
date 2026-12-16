@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
+import { signCustomerToken } from '@/lib/auth';
 import { getRazorpayConfig, verifyRazorpaySignature } from '@/lib/commerce';
 import { pushInvoiceToGnxOneErp } from '@/lib/erp';
 import { triggerOrderNotification } from '@/lib/notify-dispatch';
-import { dbGetOrderById, dbGetSettings, dbUpdateOrder, dbUpdateOrderErpSync } from '@/lib/pg';
+import { dbGetOrderById, dbGetSettings, dbUpdateOrder, dbUpdateOrderErpSync, dbUpsertCustomerFromOrder } from '@/lib/pg';
 
 export async function POST(req: Request) {
   let body: Record<string, string | undefined>;
@@ -53,6 +54,8 @@ export async function POST(req: Request) {
     note: 'Online payment verified securely on server',
   });
   let finalOrder = updated;
+  let customerProfile = null;
+  let customerToken: string | undefined;
   if (updated) {
     let confirmedOrder = updated;
     const settings = await dbGetSettings();
@@ -61,7 +64,16 @@ export async function POST(req: Request) {
       confirmedOrder = (await dbUpdateOrderErpSync(updated.id, { status: erpRes.status, voucherNo: erpRes.voucherNo, error: erpRes.error })) || updated;
     }
     finalOrder = confirmedOrder;
+    customerProfile = await dbUpsertCustomerFromOrder(confirmedOrder.customer);
+    if (customerProfile?.phone) {
+      customerToken = signCustomerToken(customerProfile.phone);
+    }
     await triggerOrderNotification(confirmedOrder, 'order_confirmed');
   }
-  return NextResponse.json({ ok: true, verified: true, order: finalOrder });
+  return NextResponse.json({
+    ok: true,
+    verified: true,
+    order: finalOrder,
+    ...(customerToken && customerProfile ? { customerToken, customerProfile } : {}),
+  });
 }

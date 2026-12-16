@@ -103,6 +103,7 @@ export default function ContactPage() {
   const [mTopic, setMTopic] = useState('Product or dose advice');
   const [mMessage, setMMessage] = useState('');
   const [mBusy, setMBusy] = useState(false);
+  const [mErr, setMErr] = useState('');
   const [mSavedRef, setMSavedRef] = useState('');
 
   // Dealer form state
@@ -111,10 +112,20 @@ export default function ContactPage() {
   const [dDistrict, setDDistrict] = useState('');
   const [dMessage, setDMessage] = useState('');
   const [dBusy, setDBusy] = useState(false);
+  const [dErr, setDErr] = useState('');
   const [dSavedRef, setDSavedRef] = useState('');
+
+  const cleanMobile10 = (raw: string) => raw.replace(/\D/g, '').slice(0, 10);
 
   const submitMessage = async (e: React.FormEvent) => {
     e.preventDefault();
+    setMErr('');
+    setMSavedRef('');
+    const cleanPhone = cleanMobile10(mPhone);
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setMErr('Please enter a valid 10-digit Indian mobile number (starting with 6–9).');
+      return;
+    }
     setMBusy(true);
     try {
       const r = await fetch('/api/enquiries', {
@@ -122,20 +133,22 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: mTopic || 'General',
-          name: mName,
-          phone: mPhone,
+          name: mName.trim(),
+          phone: cleanPhone,
           district: mEmail ? `Email: ${mEmail}` : 'Website Message',
           message: `[${mTopic}] ${mMessage}`,
         }),
       });
       const d = await r.json();
-      if (r.ok) {
-        setMSavedRef(d.enquiry?.id || 'SAVED');
-        setMName('');
-        setMPhone('');
-        setMEmail('');
-        setMMessage('');
+      if (!r.ok) {
+        setMErr(d.error || 'Could not submit your message. Please check your details.');
+        return;
       }
+      setMSavedRef(d.enquiry?.id || 'SAVED');
+      setMName('');
+      setMPhone('');
+      setMEmail('');
+      setMMessage('');
     } finally {
       setMBusy(false);
     }
@@ -143,6 +156,13 @@ export default function ContactPage() {
 
   const submitDealer = async (e: React.FormEvent) => {
     e.preventDefault();
+    setDErr('');
+    setDSavedRef('');
+    const cleanPhone = cleanMobile10(dPhone);
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setDErr('Please enter a valid 10-digit Indian mobile number (starting with 6–9).');
+      return;
+    }
     setDBusy(true);
     try {
       const r = await fetch('/api/enquiries', {
@@ -150,20 +170,22 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: 'Dealer',
-          name: dName,
-          district: dDistrict,
-          phone: dPhone,
+          name: dName.trim(),
+          district: dDistrict.trim(),
+          phone: cleanPhone,
           message: dMessage,
         }),
       });
       const d = await r.json();
-      if (r.ok) {
-        setDSavedRef(d.enquiry?.id || 'SAVED');
-        setDName('');
-        setDDistrict('');
-        setDPhone('');
-        setDMessage('');
+      if (!r.ok) {
+        setDErr(d.error || 'Could not submit dealer enquiry. Please check your details.');
+        return;
       }
+      setDSavedRef(d.enquiry?.id || 'SAVED');
+      setDName('');
+      setDDistrict('');
+      setDPhone('');
+      setDMessage('');
     } finally {
       setDBusy(false);
     }
@@ -246,9 +268,16 @@ export default function ContactPage() {
                 <input
                   type="tel"
                   inputMode="numeric"
+                  minLength={10}
+                  maxLength={10}
+                  pattern="[6-9][0-9]{9}"
+                  title="Enter a valid 10-digit Indian mobile number"
                   placeholder={t('c_ph_phone')}
                   value={mPhone}
-                  onChange={e => setMPhone(e.target.value)}
+                  onChange={e => {
+                    setMErr('');
+                    setMPhone(cleanMobile10(e.target.value));
+                  }}
                   autoComplete="tel"
                   required
                 />
@@ -279,6 +308,7 @@ export default function ContactPage() {
               <button className="btn clay block" type="submit" disabled={mBusy}>
                 <span>{mBusy ? t('c_submitting') : t('c_send2')}</span> <span className="arr" />
               </button>
+              {mErr && <p className="co-err" style={{ marginTop: 10 }}>{mErr}</p>}
               {mSavedRef && (
                 <div className="form-ok" style={{ display: 'block' }}>
                   {t('c_saved')} ({mSavedRef})
@@ -312,9 +342,16 @@ export default function ContactPage() {
                 <input
                   type="tel"
                   inputMode="numeric"
+                  minLength={10}
+                  maxLength={10}
+                  pattern="[6-9][0-9]{9}"
+                  title="Enter a valid 10-digit Indian mobile number"
                   placeholder={t('c_ph_phone')}
                   value={dPhone}
-                  onChange={e => setDPhone(e.target.value)}
+                  onChange={e => {
+                    setDErr('');
+                    setDPhone(cleanMobile10(e.target.value));
+                  }}
                   autoComplete="tel"
                   required
                 />
@@ -335,6 +372,7 @@ export default function ContactPage() {
               <button className="btn block" type="submit" disabled={dBusy}>
                 <span>{dBusy ? t('c_submitting') : t('c_send')}</span> <span className="arr" />
               </button>
+              {dErr && <p className="co-err" style={{ marginTop: 10 }}>{dErr}</p>}
               {dSavedRef && (
                 <div className="form-ok" style={{ display: 'block' }}>
                   {t('c_saved')} ({dSavedRef})

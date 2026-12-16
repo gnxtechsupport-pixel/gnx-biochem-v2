@@ -38,8 +38,11 @@ export async function GET() {
     { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: 'monthly', priority: '0.75' },
     { url: `${SITE_URL}/faq`, lastModified: now, changeFrequency: 'monthly', priority: '0.7' },
     { url: `${SITE_URL}/policies`, lastModified: now, changeFrequency: 'monthly', priority: '0.5' },
+    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: 'monthly', priority: '0.5' },
+    { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'monthly', priority: '0.5' },
+    { url: `${SITE_URL}/shipping`, lastModified: now, changeFrequency: 'monthly', priority: '0.5' },
+    { url: `${SITE_URL}/returns`, lastModified: now, changeFrequency: 'monthly', priority: '0.5' },
     { url: `${SITE_URL}/track`, lastModified: now, changeFrequency: 'monthly', priority: '0.5' },
-    { url: `${SITE_URL}/sitemap`, lastModified: now, changeFrequency: 'weekly', priority: '0.5' },
   ];
 
   for (const p of products) {

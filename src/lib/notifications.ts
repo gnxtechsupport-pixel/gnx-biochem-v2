@@ -9,7 +9,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     emailBody:
       'Namaste,\n\nYour 6-digit verification OTP to sign in to your GNX Biochem Kisan Account is: {{otp}}\n\nThis OTP is valid for 10 minutes. Please do not share it with anyone.\n\nWarm regards,\nGNX Agro Biochem Pvt. Ltd.',
     whatsappText:
-      '🌿 *GNX Biochem — Login OTP*\n\nYour 6-digit OTP is *{{otp}}*.\nValid for 10 minutes. Do not share this code with anyone.\n\nNeed help? Call +91 84228 44244',
+      '🌿 *GNX Biochem — Login OTP*\n\nYour 6-digit OTP is *{{otp}}*.\nValid for 10 minutes. Do not share this code with anyone.\n\nNeed help? Call +91 90764 17777',
     smsText:
       'Your GNX Biochem login OTP is {{otp}}. Valid for 10 mins. Do not share with anyone. - GNX Biochem',
     dltTemplateId: 'DLT-GNX-OTP-01',
@@ -20,9 +20,9 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     enabled: true,
     emailSubject: 'Order Confirmed {{order_id}} · Tax Invoice {{invoice_no}} | GNX Biochem',
     emailBody:
-      'Namaste {{customer_name}} ji,\n\nThank you for ordering genuine FCO-licensed crop nutrition from GNX Biochem!\n\nOrder ID: {{order_id}}\nTax Invoice No.: {{invoice_no}}\nPayment: {{payment_method}} ({{payment_status}})\nGrand Total: {{amount}} (Incl. GST)\nEstimated Delivery: {{eta}}\n\nItems Ordered:\n{{items_list}}\n\nDelivery Address:\n{{address}}\n\nTrack your order & download GST Tax Invoice anytime:\n{{track_url}}\n\nKisan Helpline: +91 84228 44244 | care@gnxbiochem.com\nGNX Agro Biochem Pvt. Ltd. (Taloja MIDC, Navi Mumbai)',
+      'Namaste {{customer_name}} ji,\n\nThank you for ordering genuine FCO-licensed crop nutrition from GNX Biochem!\n\nOrder ID: {{order_id}}\nTax Invoice No.: {{invoice_no}}\nPayment: {{payment_method}} ({{payment_status}})\nGrand Total: {{amount}} (Incl. GST)\nEstimated Delivery: {{eta}}\n\nItems Ordered:\n{{items_list}}\n\nDelivery Address:\n{{address}}\n\nTrack your order & download GST Tax Invoice anytime:\n{{track_url}}\n\nKisan Helpline: +91 90764 17777 | care@gnxbiochem.com\nGNX Agro Biochem Pvt. Ltd. (Taloja MIDC, Navi Mumbai)',
     whatsappText:
-      '🌿 *Namaste {{customer_name}} ji! Order Confirmed ✅*\n\n*Order ID:* {{order_id}}\n*GST Invoice:* {{invoice_no}}\n*Amount:* {{amount}} ({{payment_method}})\n*Delivery ETA:* {{eta}}\n\n*Items:*\n{{items_list}}\n\n📦 *Track & GST Bill:* {{track_url}}\n📞 Kisan Helpline: +91 84228 44244\n\n_GNX Agro Biochem Pvt. Ltd. — Genuine, FCO Licensed_',
+      '🌿 *Namaste {{customer_name}} ji! Order Confirmed ✅*\n\n*Order ID:* {{order_id}}\n*GST Invoice:* {{invoice_no}}\n*Amount:* {{amount}} ({{payment_method}})\n*Delivery ETA:* {{eta}}\n\n*Items:*\n{{items_list}}\n\n📦 *Track & GST Bill:* {{track_url}}\n📞 Kisan Helpline: +91 90764 17777\n\n_GNX Agro Biochem Pvt. Ltd. — Genuine, FCO Licensed_',
     smsText:
       'GNX Biochem: Order {{order_id}} (Inv {{invoice_no}}) for {{amount}} ({{payment_method}}) is Confirmed! ETA {{eta}}. Track: {{track_url}} - GNX Biochem',
     dltTemplateId: 'DLT-GNX-CONF-02',
@@ -33,7 +33,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     enabled: true,
     emailSubject: 'Order {{order_id}} Packed at Taloja MIDC Plant | GNX Biochem',
     emailBody:
-      'Namaste {{customer_name}} ji,\n\nGood news! Your GNX Biochem Order {{order_id}} (Invoice {{invoice_no}}) has been quality-checked and packed safely at our Taloja MIDC, Navi Mumbai facility.\n\nIt will be handed over to our courier partner shortly. You will receive tracking details once dispatched.\n\nTrack status: {{track_url}}\n\nWarm regards,\nGNX Dispatch Team (+91 84228 44244)',
+      'Namaste {{customer_name}} ji,\n\nGood news! Your GNX Biochem Order {{order_id}} (Invoice {{invoice_no}}) has been quality-checked and packed safely at our Taloja MIDC, Navi Mumbai facility.\n\nIt will be handed over to our courier partner shortly. You will receive tracking details once dispatched.\n\nTrack status: {{track_url}}\n\nWarm regards,\nGNX Dispatch Team (+91 90764 17777)',
     whatsappText:
       '📦 *Order Packed — Ready to Ship!*\n\nNamaste {{customer_name}} ji,\nYour Order *{{order_id}}* (Invoice {{invoice_no}}) is freshly packed at our Navi Mumbai plant and ready for courier pickup.\n\nTrack live: {{track_url}}',
     smsText:
@@ -46,7 +46,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     enabled: true,
     emailSubject: 'Dispatched! Order {{order_id}} via {{courier}} (AWB {{awb}}) | GNX Biochem',
     emailBody:
-      'Namaste {{customer_name}} ji,\n\nYour GNX Biochem Order {{order_id}} (Tax Invoice {{invoice_no}}) has been dispatched!\n\nCourier Partner: {{courier}}\nTracking / AWB No.: {{awb}}\nAmount / Payment: {{amount}} ({{payment_method}})\nDelivery Address: {{address}}\n\nTrack your shipment live:\n{{track_url}}\n\nNote: Living bio-fertilizers should be stored in a cool, dry place away from direct sunlight upon receipt.\n\nKisan Helpline: +91 84228 44244',
+      'Namaste {{customer_name}} ji,\n\nYour GNX Biochem Order {{order_id}} (Tax Invoice {{invoice_no}}) has been dispatched!\n\nCourier Partner: {{courier}}\nTracking / AWB No.: {{awb}}\nAmount / Payment: {{amount}} ({{payment_method}})\nDelivery Address: {{address}}\n\nTrack your shipment live:\n{{track_url}}\n\nNote: Living bio-fertilizers should be stored in a cool, dry place away from direct sunlight upon receipt.\n\nKisan Helpline: +91 90764 17777',
     whatsappText:
       '🚚 *Order Dispatched — On the Way!*\n\nNamaste {{customer_name}} ji,\nYour GNX Order *{{order_id}}* has been shipped.\n\n*Courier:* {{courier}}\n*Tracking AWB:* {{awb}}\n*Payable:* {{amount}} ({{payment_method}})\n\n📍 *Track Live:* {{track_url}}\n\n_Tip: Keep bio-fertilizer bottles cool & away from direct sun._',
     smsText:
@@ -59,11 +59,11 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     enabled: true,
     emailSubject: 'Delivered! Order {{order_id}} · Download GST Invoice {{invoice_no}}',
     emailBody:
-      'Namaste {{customer_name}} ji,\n\nYour GNX Biochem Order {{order_id}} (Tax Invoice {{invoice_no}}) has been delivered!\n\nImportant Usage & Storage Tips:\n• Store bio-fertilizers and mycorrhiza in a cool, dry place away from direct sunlight.\n• Do not mix living bio-fertilizers directly with chemical fungicides or bactericides.\n\nDownload your GST Tax Invoice or reorder anytime from your Kisan Account:\n{{track_url}}\n\nNeed crop dosage advice? Call or WhatsApp our agronomy team at +91 84228 44244.\n\nWishing you a healthy harvest!\nGNX Agro Biochem Pvt. Ltd.',
+      'Namaste {{customer_name}} ji,\n\nYour GNX Biochem Order {{order_id}} (Tax Invoice {{invoice_no}}) has been delivered!\n\nImportant Usage & Storage Tips:\n• Store bio-fertilizers and mycorrhiza in a cool, dry place away from direct sunlight.\n• Do not mix living bio-fertilizers directly with chemical fungicides or bactericides.\n\nDownload your GST Tax Invoice or reorder anytime from your Kisan Account:\n{{track_url}}\n\nNeed crop dosage advice? Call or WhatsApp our agronomy team at +91 90764 17777.\n\nWishing you a healthy harvest!\nGNX Agro Biochem Pvt. Ltd.',
     whatsappText:
-      '🌾 *Order Delivered Successfully!*\n\nNamaste {{customer_name}} ji,\nOrder *{{order_id}}* (Invoice {{invoice_no}}) has been delivered.\n\n✅ *Storage Tip:* Keep bio-fertilizers in a cool, shaded place and avoid mixing directly with chemical fungicides.\n🧾 *GST Invoice & Reorder:* {{track_url}}\n\nFor dosage help, reply here or call +91 84228 44244. Wishing you a great harvest! 🙏',
+      '🌾 *Order Delivered Successfully!*\n\nNamaste {{customer_name}} ji,\nOrder *{{order_id}}* (Invoice {{invoice_no}}) has been delivered.\n\n✅ *Storage Tip:* Keep bio-fertilizers in a cool, shaded place and avoid mixing directly with chemical fungicides.\n🧾 *GST Invoice & Reorder:* {{track_url}}\n\nFor dosage help, reply here or call +91 90764 17777. Wishing you a great harvest! 🙏',
     smsText:
-      'GNX Biochem: Order {{order_id}} delivered! Download GST bill {{invoice_no}} at {{track_url}}. Dosage help: 8422844244. Happy Farming! - GNX Biochem',
+      'GNX Biochem: Order {{order_id}} delivered! Download GST bill {{invoice_no}} at {{track_url}}. Dosage help: 9076417777. Happy Farming! - GNX Biochem',
     dltTemplateId: 'DLT-GNX-DELV-05',
   },
   {
@@ -72,11 +72,11 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     enabled: true,
     emailSubject: 'Order Cancelled — {{order_id}} | GNX Biochem',
     emailBody:
-      'Namaste {{customer_name}} ji,\n\nYour GNX Biochem Order {{order_id}} (Invoice {{invoice_no}}) for {{amount}} has been cancelled as requested.\n\nIf you paid online via Razorpay (UPI / Card / Netbanking), your full refund will be credited back to your original payment source within 5–7 business days.\n\nFor any help, contact +91 84228 44244 or care@gnxbiochem.com.\n\nGNX Agro Biochem Pvt. Ltd.',
+      'Namaste {{customer_name}} ji,\n\nYour GNX Biochem Order {{order_id}} (Invoice {{invoice_no}}) for {{amount}} has been cancelled as requested.\n\nIf you paid online via Razorpay (UPI / Card / Netbanking), your full refund will be credited back to your original payment source within 5–7 business days.\n\nFor any help, contact +91 90764 17777 or care@gnxbiochem.com.\n\nGNX Agro Biochem Pvt. Ltd.',
     whatsappText:
-      '❌ *Order Cancelled — {{order_id}}*\n\nNamaste {{customer_name}} ji,\nYour Order *{{order_id}}* ({{amount}}) has been cancelled.\n\nIf prepaid online, your full refund will reflect in 5–7 business days.\nNeed help? Call +91 84228 44244.',
+      '❌ *Order Cancelled — {{order_id}}*\n\nNamaste {{customer_name}} ji,\nYour Order *{{order_id}}* ({{amount}}) has been cancelled.\n\nIf prepaid online, your full refund will reflect in 5–7 business days.\nNeed help? Call +91 90764 17777.',
     smsText:
-      'GNX Biochem: Order {{order_id}} ({{amount}}) is cancelled. Prepaid refunds process in 5-7 working days. Help: 8422844244 - GNX Biochem',
+      'GNX Biochem: Order {{order_id}} ({{amount}}) is cancelled. Prepaid refunds process in 5-7 working days. Help: 9076417777 - GNX Biochem',
     dltTemplateId: 'DLT-GNX-CANC-06',
   },
   {
@@ -85,9 +85,9 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     enabled: true,
     emailSubject: 'Dealer Enquiry Received ({{enquiry_id}}) | GNX Agro Biochem',
     emailBody:
-      'Namaste {{customer_name}} ji,\n\nThank you for your interest in partnering with GNX Agro Biochem Pvt. Ltd.!\n\nReference ID: {{enquiry_id}}\nDistrict / Area: {{district}}\nPhone: +91 {{phone}}\nDetails: {{message}}\n\nOur regional sales manager will contact you within 24 business hours.\n\nSales Desk: +91 84228 44244 | care@gnxbiochem.com',
+      'Namaste {{customer_name}} ji,\n\nThank you for your interest in partnering with GNX Agro Biochem Pvt. Ltd.!\n\nReference ID: {{enquiry_id}}\nDistrict / Area: {{district}}\nPhone: +91 {{phone}}\nDetails: {{message}}\n\nOur regional sales manager will contact you within 24 business hours.\n\nSales Desk: +91 90764 17777 | care@gnxbiochem.com',
     whatsappText:
-      '🤝 *GNX Biochem — Dealer Enquiry Received*\n\nNamaste {{customer_name}} ji!\nWe have received your dealership enquiry (*{{enquiry_id}}*) for *{{district}}*.\nOur sales manager will call you on +91 {{phone}} shortly.\n\nDirect Sales Desk: +91 84228 44244',
+      '🤝 *GNX Biochem — Dealer Enquiry Received*\n\nNamaste {{customer_name}} ji!\nWe have received your dealership enquiry (*{{enquiry_id}}*) for *{{district}}*.\nOur sales manager will call you on +91 {{phone}} shortly.\n\nDirect Sales Desk: +91 90764 17777',
     smsText:
       'GNX Biochem: Thank you {{customer_name}}! Dealer enquiry {{enquiry_id}} ({{district}}) received. Our sales team will call shortly. - GNX Biochem',
     dltTemplateId: 'DLT-GNX-DLR-07',

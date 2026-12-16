@@ -160,7 +160,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addToCart = useCallback((p: Product, qty = 1, packIdx = 0, silent = false): boolean => {
     const pk = p.packs[packIdx] || p.packs[0];
     if (p.enquire || !pk || !pk.price || pk.price <= 0) {
-      const msg = `Hi GNX Biochem, I want to know about ${p.name}${pk ? ` (${pk.size})` : ''} [WEB]`;
+      const msg = `Hi GNX Biochem, I want to know about ${p.name}${pk ? ` (${pk.size})` : ''}`;
       const w = window as unknown as {
         gtag?: (cmd: string, ev: string, params: Record<string, string>) => void;
         fbq?: (cmd: string, ev: string, params: Record<string, string>) => void;

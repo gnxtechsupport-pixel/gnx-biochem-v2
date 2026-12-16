@@ -10,10 +10,10 @@ export const LANGS: { code: Lang; label: string }[] = [
 export const GNX_PHONE = '919076417777';
 export const GNX_PHONE_DISPLAY = '+91 90764 17777';
 export const GNX_WA_DEFAULT_URL =
-  `https://wa.me/${GNX_PHONE}?text=Hi%20GNX%20Biochem%2C%20I%20need%20help%20with%20my%20crop%20%5BWEB%5D`;
+  `https://wa.me/${GNX_PHONE}?text=Hi%20GNX%20Biochem%2C%20I%20need%20help%20with%20my%20crop`;
 export function gnxWaProductUrl(name: string): string {
   return `https://wa.me/${GNX_PHONE}?text=${encodeURIComponent(
-    `Hi GNX Biochem, I want to know about ${name} [WEB]`
+    `Hi GNX Biochem, I want to know about ${name}`
   )}`;
 }
 export const GNX_EMAIL = 'info@gnxbiochem.com';

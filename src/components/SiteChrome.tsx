@@ -557,11 +557,10 @@ export function SiteFooter() {
             </span>
             <span className="lg-links">
               <Link href="/faq">{t('f_faq')}</Link>
-              <Link href="/sitemap">Sitemap</Link>
-              <Link href="/policies#privacy">{t('f_privacy')}</Link>
-              <Link href="/policies#terms">{t('f_terms')}</Link>
-              <Link href="/policies#returns">{t('f_returns')}</Link>
-              <Link href="/policies#shipping">{t('f_shipping')}</Link>
+              <Link href="/privacy">{t('f_privacy')}</Link>
+              <Link href="/terms">{t('f_terms')}</Link>
+              <Link href="/returns">{t('f_returns')}</Link>
+              <Link href="/shipping">{t('f_shipping')}</Link>
             </span>
           </div>
         </div>

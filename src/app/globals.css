@@ -1311,6 +1311,7 @@ html[lang="hi"] .eyebrow,html[lang="mr"] .eyebrow,html[lang="gu"] .eyebrow{lette
   border-radius: var(--rad);
   padding: 26px 28px;
   margin-bottom: 22px;
+  scroll-margin-top: 120px;
 }
 .pol-sec h2 { font-size: 24px; margin-bottom: 12px; }
 .pol-sec p, .pol-sec li { font-size: 15px; line-height: 1.65; color: #36432f; margin-bottom: 8px; }

@@ -278,7 +278,7 @@ export default function CustomerAccountPage() {
                     </Link>
                     <a
                       className="btn ghost"
-                      href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent('Hi GNX Biochem, I need help with my account or order [WEB]')}`}
+                      href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent('Hi GNX Biochem, I need help with my account or order')}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ flex: 1, textAlign: 'center', fontSize: 13.5, padding: '10px 14px' }}
@@ -663,7 +663,7 @@ export default function CustomerAccountPage() {
                     {t('supp_desk_p')}
                   </p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <a className="btn clay block" href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent(`Hi GNX Biochem, my registered phone is +91 ${data.profile.phone}. I need help with my order [WEB]`)}`} target="_blank" rel="noopener noreferrer">
+                    <a className="btn clay block" href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent(`Hi GNX Biochem, my registered phone is +91 ${data.profile.phone}. I need help with my order`)}`} target="_blank" rel="noopener noreferrer">
                       💬 {t('c_wa_btn')}
                     </a>
                     <a className="btn ghost block" href={`tel:+91${GNX_PHONE.slice(2)}`}>
