@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { FarmerReview, PincodeInfo, Product } from '@/types';
 import { useStore } from '@/context/StoreContext';
-import { AMAZON_ASINS, catName, cropName, formName, formatINR, GNX_PHONE, GNX_PHONE_DISPLAY, gnxWaProductUrl, productBullets, productDesc, productName, productUsage } from '@/lib/i18n';
+import { AMAZON_ASINS, catName, cropName, formName, formatINR, GNX_PHONE, GNX_PHONE_DISPLAY, gnxWaProductUrl, productBullets, productDesc, productName, productUsage, translateDoseCell, translateDoseRow } from '@/lib/i18n';
 import { ProductCard } from './ProductCard';
 
 function calcRecommended(p: Product, acres: number) {
@@ -181,7 +181,7 @@ export function ProductClient({ product, related }: { product: Product; related:
                 </div>
                 <div className="acre-out">
                   <div>
-                    <b>{acres} {t('acres')}:</b> {rec.doseText}<br />
+                    <b>{acres} {t('acres')}:</b> {translateDoseCell(lang, rec.doseText)}<br />
                     <span>{t('acre_rec')} <b>{rec.count} × {rec.pack.size}</b> ({formatINR(rec.totalCost)})</span>
                   </div>
                   <button type="button" className="btn clay" style={{ padding: '8px 14px', fontSize: 13 }} onClick={() => addToCart(product, rec.count, rec.packIdx)}>
@@ -201,14 +201,14 @@ export function ProductClient({ product, related }: { product: Product; related:
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Buy on Amazon <span className="arr ext" />
+                {t('buy_on_amazon')} <span className="arr ext" />
               </a>
               <a
                 href={`https://www.flipkart.com/search?q=${encodeURIComponent('GNX Biochem ' + product.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Buy on Flipkart <span className="arr ext" />
+                {t('buy_on_flipkart')} <span className="arr ext" />
               </a>
             </div>
 
@@ -236,9 +236,12 @@ export function ProductClient({ product, related }: { product: Product; related:
                 <table className="dose">
                   <thead><tr><th>{t('th_crop')}</th><th>{t('th_rate')}</th><th>{t('th_apply')}</th></tr></thead>
                   <tbody>
-                    {product.dose.map((r, i) => (
-                      <tr key={i}><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{r[2]}</td></tr>
-                    ))}
+                    {product.dose.map((r, i) => {
+                      const tr = translateDoseRow(lang, r);
+                      return (
+                        <tr key={i}><td><b>{tr[0]}</b></td><td>{tr[1]}</td><td>{tr[2]}</td></tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

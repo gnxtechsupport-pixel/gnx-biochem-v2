@@ -51,7 +51,10 @@ export async function POST(req: Request) {
       });
     } catch (ex: unknown) {
       if (ex instanceof RazorpayGatewayError) {
-        return NextResponse.json({ error: ex.message }, { status: ex.statusCode });
+        return NextResponse.json(
+          { error: ex.message, code: ex.statusCode === 401 ? 'PAYMENT_GATEWAY_AUTH' : 'PAYMENT_GATEWAY_ERROR' },
+          { status: ex.statusCode }
+        );
       }
       return NextResponse.json({ error: 'Unable to initialize Razorpay payment order.' }, { status: 500 });
     }

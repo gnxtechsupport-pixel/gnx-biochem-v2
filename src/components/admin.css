@@ -1,4 +1,4 @@
-/* ===== GNX Biochem E-Commerce Admin Portal â€” SaaS Command Center ===== */
+/* ===== GNX Biochem E-Commerce Admin Portal — SaaS Command Center ===== */
 :root {
   --g-dark: #0f2416;
   --g-main: #15301E;
@@ -366,7 +366,7 @@ button, input, select, textarea { font-family: inherit; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
 
-/* Printable 4x6 Thermal / A5 Shipping Label â€” Razor-Sharp Alignment */
+/* Printable 4x6 Thermal / A5 Shipping Label — Razor-Sharp Alignment */
 .label-sheet {
   width: 4in;
   max-width: 100%;

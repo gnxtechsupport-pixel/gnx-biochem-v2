@@ -193,9 +193,12 @@ function SearchBox({
 }
 
 export function SiteHeader() {
-  const { lang, setLang, t, cartCount, customerProfile } = useStore();
+  const { lang, setLang, t, cartCount, customerProfile, customerToken, logoutCustomer } = useStore();
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [acctMenuOpen, setAcctMenuOpen] = useState(false);
+  const acctMenuRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
@@ -228,13 +231,27 @@ export function SiteHeader() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setAcctMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (acctMenuRef.current && !acctMenuRef.current.contains(e.target as Node)) {
+        setAcctMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
 
   if (pathname?.startsWith('/gnx-oms') || pathname?.startsWith('/install')) return null;
 
-  const accountLabel = customerProfile?.name
-    ? customerProfile.name.split(' ')[0]
-    : t('nav_login');
+  const isSignedIn = Boolean(customerToken || customerProfile);
+  const accountLabel = customerProfile?.name?.trim()
+    ? customerProfile.name.trim().split(' ')[0]
+    : isSignedIn
+      ? t('account_nav')
+      : t('nav_login');
 
   const navItems = [
     { href: '/', label: t('nav_home') },
@@ -346,14 +363,64 @@ export function SiteHeader() {
           </nav>
 
           <div className="h-icons">
-            <Link className="acct" href="/account" aria-label={t('account_nav')}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-              </svg>
-              <span>{accountLabel}</span>
-              {customerProfile && <i className="acct-dot" />}
-            </Link>
+            {isSignedIn ? (
+              <div className="acct-wrap" ref={acctMenuRef}>
+                <button
+                  type="button"
+                  className="acct"
+                  aria-label={t('account_nav')}
+                  aria-expanded={acctMenuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setAcctMenuOpen(o => !o)}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                  </svg>
+                  <span>{accountLabel}</span>
+                  <i className="acct-dot" />
+                </button>
+                {acctMenuOpen && (
+                  <div className="acct-dd" role="menu">
+                    <div className="acct-dd-head">
+                      <strong>{customerProfile?.name || t('acc_farmer')}</strong>
+                      {customerProfile?.phone && <small>+91 {customerProfile.phone}</small>}
+                    </div>
+                    <Link href="/account" role="menuitem" onClick={() => setAcctMenuOpen(false)}>
+                      {t('f_myacct')}
+                    </Link>
+                    <Link href="/track" role="menuitem" onClick={() => setAcctMenuOpen(false)}>
+                      {t('track_nav')}
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="acct-dd-logout"
+                      onClick={() => {
+                        setAcctMenuOpen(false);
+                        logoutCustomer();
+                        if (pathname === '/account') router.push('/');
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>{t('acc_sign_out')}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link className="acct" href="/account" aria-label={t('account_nav')}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                </svg>
+                <span>{accountLabel}</span>
+              </Link>
+            )}
             <Link className="cart" href="/cart">
               <svg className="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 4h2l2.5 12.5a2 2 0 0 0 2 1.5h7a2 2 0 0 0 2-1.5L21 8H6" />
@@ -407,9 +474,17 @@ export function SiteFooter() {
               <div className="partners-title">{t('f_available')}</div>
               <div className="partners">
                 {GNX_PARTNERS.map(p => (
-                  <span key={p.id} className="pl" title={p.name}>
+                  <a
+                    key={p.id}
+                    className="pl"
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${t('f_available')} ${p.name}`}
+                    aria-label={`${t('f_available')} ${p.name}`}
+                  >
                     <img src={`/assets/img/partners/${p.id}.png`} alt={p.name} loading="lazy" />
-                  </span>
+                  </a>
                 ))}
               </div>
             </div>

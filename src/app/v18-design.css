@@ -1,7 +1,7 @@
 /* ===== GNX Biochem v18.4 Packaging Identity Design System ===== */
 /* =====================================================================
-   GNX Biochem Â· Tiranga Glass theme (v2)
-   Saffron Â· White Â· India green, anchored by navy. Frosted-glass surfaces,
+   GNX Biochem · Tiranga Glass theme (v2)
+   Saffron · White · India green, anchored by navy. Frosted-glass surfaces,
    glass buttons, layered motion. Loaded after style.css.
    ===================================================================== */
 :root{
@@ -1959,6 +1959,116 @@ html.theme-e footer .legal-bar .legal a:hover {
   .sm-grid,
   .sm-cat-grid,
   .sm-blog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Header Account Dropdown & Visible Logout Button */
+.hdr .acct-wrap {
+  position: relative;
+}
+.hdr button.acct {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hdr .acct-dd {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 215px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 90, 42, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(13, 30, 70, 0.16);
+  padding: 8px;
+  z-index: 120;
+  animation: dropIn 0.18s ease;
+}
+.hdr .acct-dd-head {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid rgba(20, 30, 51, 0.08);
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hdr .acct-dd-head strong {
+  font-size: 14px;
+  color: var(--green);
+}
+.hdr .acct-dd-head small {
+  font-size: 12px;
+  color: var(--mut);
+}
+.hdr .acct-dd a,
+.hdr .acct-dd button.acct-dd-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.hdr .acct-dd a:hover {
+  background: var(--mint);
+  color: var(--green);
+}
+.hdr .acct-dd button.acct-dd-logout {
+  margin-top: 4px;
+  border-top: 1px solid rgba(20, 30, 51, 0.08);
+  border-radius: 0 0 10px 10px;
+  padding-top: 10px;
+  color: #b91c1c;
+}
+.hdr .acct-dd button.acct-dd-logout:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+/* Always-visible Sign Out button on Account page header (works on light & dark headers) */
+.btn-signout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff !important;
+  color: #b91c1c !important;
+  border: 1.5px solid #dc2626 !important;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.12);
+}
+.btn-signout:hover {
+  background: #fef2f2 !important;
+  color: #991b1b !important;
+  border-color: #b91c1c !important;
+}
+
+/* Dual-field secure Track Order bar */
+.track-search-dual {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.track-search-dual input {
+  width: 100%;
+  border: 1px solid rgba(11, 90, 42, 0.14);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fbfcf9;
+}
+@media (max-width: 720px) {
+  .track-search-dual {
     grid-template-columns: 1fr;
   }
 }

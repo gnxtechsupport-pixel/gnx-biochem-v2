@@ -1085,7 +1085,7 @@
       "id": "bf_carrier_consortia",
       "name": "Carrier Based Consortia",
       "cat": "bio-fertilizer",
-      "img": "bf_h.jpg",
+      "img": "bf_carrier_consortia.jpg",
       "crops": [
         "All crops"
       ],
@@ -1094,12 +1094,12 @@
       "reviews": 140,
       "packs": [
         {
-          "size": "500 ml",
+          "size": "500 g",
           "price": 400,
           "mrp": null
         },
         {
-          "size": "1 L",
+          "size": "1 kg",
           "price": 700,
           "mrp": null
         }
@@ -1108,7 +1108,7 @@
       "dose": [
         [
           "All crops",
-          "1–2 L / acre",
+          "1–2 kg / acre",
           "Soil application with organic matter"
         ]
       ],

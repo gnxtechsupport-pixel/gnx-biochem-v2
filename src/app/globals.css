@@ -204,13 +204,13 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:30px;padding
 @media(max-width:420px){.pdp .buys{grid-template-columns:1fr}}
 .pdp .market{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .pdp .market a{font-size:13px;border:1px solid var(--line);border-radius:30px;padding:8px 14px;background:#fff;font-weight:600}
-/* details below the fold â€” full width, no overlap */
+/* details below the fold — full width, no overlap */
 .pdp-details{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;margin-top:40px;padding-top:34px;border-top:1px solid var(--line)}
 @media(max-width:860px){.pdp-details{grid-template-columns:1fr;gap:26px}}
 .pdp .desc{color:#36432f;font-size:16.5px}
 .pdp .bullets{margin:18px 0 0;padding-left:0;list-style:none}
 .pdp .bullets li{padding:7px 0 7px 26px;position:relative}
-.pdp .bullets li::before{content:"âœ“";position:absolute;left:0;color:var(--leaf);font-weight:700}
+.pdp .bullets li::before{content:"\2713";position:absolute;left:0;color:var(--leaf);font-weight:700}
 .pdp-details .detail-dose h3{font-size:20px;margin-bottom:12px}
 table.dose{width:100%;border-collapse:collapse;font-size:14px}
 table.dose th,table.dose td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
@@ -224,7 +224,7 @@ table.dose th{background:var(--cream);font-family:var(--sans);font-weight:700;co
 .langpick select option{color:#1c2a1e;background:#fff}
 .langpick .chev{position:absolute;right:9px;font-size:10px;color:#cfe0c8;pointer-events:none}
 
-/* Indic fonts â€” swap the brand font vars so the whole UI renders correctly */
+/* Indic fonts — swap the brand font vars so the whole UI renders correctly */
 html[lang="hi"],html[lang="mr"]{--sans:"Noto Sans Devanagari",system-ui,sans-serif;--serif:"Noto Serif Devanagari","Fraunces",Georgia,serif}
 html[lang="gu"]{--sans:"Noto Sans Gujarati",system-ui,sans-serif;--serif:"Noto Serif Gujarati","Fraunces",Georgia,serif}
 html[lang="hi"] h1,html[lang="hi"] h2,html[lang="hi"] h3,html[lang="mr"] h1,html[lang="mr"] h2,html[lang="mr"] h3,
@@ -333,7 +333,7 @@ html[lang="hi"] .eyebrow,html[lang="mr"] .eyebrow,html[lang="gu"] .eyebrow{lette
 .shopsearch input{flex:1;border:none;outline:none;background:transparent;font-family:var(--sans);font-size:16px;padding:12px 8px;color:var(--ink)}
 .shopsearch-hint{font-size:13px;margin:0 0 18px 4px}
 
-/* ===================== shop grid â€” all products in one clean grid ===================== */
+/* ===================== shop grid — all products in one clean grid ===================== */
 #grid.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:start}
 @media(max-width:1100px){#grid.grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){#grid.grid{grid-template-columns:repeat(2,1fr)}}
@@ -431,7 +431,7 @@ html[lang="hi"] .eyebrow,html[lang="mr"] .eyebrow,html[lang="gu"] .eyebrow{lette
 .about-cta-btns{display:flex;gap:12px;flex-wrap:wrap}
 
 
-/* ===== GNX Biochem E-Commerce v1 â€” Farmer-Friendly Storefront & Admin Enhancements ===== */
+/* ===== GNX Biochem E-Commerce v1 — Farmer-Friendly Storefront & Admin Enhancements ===== */
 
 /* Fix undefined --tan from designer stylesheet */
 .about-stats .astat .snum { color: var(--gold) !important; }
@@ -691,7 +691,7 @@ html[lang="hi"] .eyebrow,html[lang="mr"] .eyebrow,html[lang="gu"] .eyebrow{lette
   .mob-filter-close { display: inline-flex; }
 }
 
-/* Product Page â€” Stock, Pincode Check, Acreage Calculator, Reviews */
+/* Product Page — Stock, Pincode Check, Acreage Calculator, Reviews */
 .stock-pill {
   display: inline-flex;
   align-items: center;
@@ -1029,7 +1029,7 @@ html[lang="hi"] .eyebrow,html[lang="mr"] .eyebrow,html[lang="gu"] .eyebrow{lette
   color: #b91c1c;
 }
 
-/* Printable GST Tax Invoice Modal â€” Crisp A4 Indian GST Format */
+/* Printable GST Tax Invoice Modal — Crisp A4 Indian GST Format */
 .inv-modal {
   position: fixed;
   inset: 0;

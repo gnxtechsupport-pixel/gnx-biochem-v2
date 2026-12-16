@@ -5,6 +5,7 @@ import { dbGetProductById, dbGetProducts } from '@/lib/pg';
 import { ProductClient } from '@/components/ProductClient';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;

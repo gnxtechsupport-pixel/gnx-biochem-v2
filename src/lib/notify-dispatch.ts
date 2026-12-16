@@ -38,13 +38,35 @@ export async function triggerNotification(params: {
   const channels = params.channels || ['EMAIL', 'WHATSAPP', 'SMS'];
   const logs: NotificationLog[] = [];
 
-  // 1. WhatsApp
+  // 1. WhatsApp (WATI API or Generic Webhook)
   if (channels.includes('WHATSAPP') && params.phone) {
     const waMsg = renderTemplateString(tpl.whatsappText, params.vars);
+    const watiEndpoint = (process.env.WATI_API_ENDPOINT || '').trim().replace(/\/+$/, '');
+    const watiToken = (process.env.WATI_API_TOKEN || '').trim();
     const waUrl = (process.env.WHATSAPP_API_URL || '').trim();
-    const status = waUrl
-      ? await postWebhook(waUrl, process.env.WHATSAPP_API_KEY || '', { phone: `91${params.phone}`, event: params.eventKey, message: waMsg })
-      : 'Formatted & Logged (Sandbox)';
+    let status = 'Formatted & Logged (Sandbox)';
+    if (watiEndpoint && watiToken) {
+      const tplName = (process.env.WATI_OTP_TEMPLATE || 'gnx_otp_login').trim();
+      const targetUrl =
+        params.eventKey === 'otp_login'
+          ? `${watiEndpoint}/api/v1/sendTemplateMessage?whatsappNumber=91${params.phone}`
+          : `${watiEndpoint}/api/v1/sendSessionMessage/91${params.phone}`;
+      const body =
+        params.eventKey === 'otp_login'
+          ? {
+              template_name: tplName,
+              broadcast_name: 'gnx_otp',
+              parameters: [{ name: '1', value: params.vars.otp || '' }],
+            }
+          : { messageText: waMsg };
+      status = await postWebhook(targetUrl, watiToken, body);
+    } else if (waUrl) {
+      status = await postWebhook(waUrl, process.env.WHATSAPP_API_KEY || '', {
+        phone: `91${params.phone}`,
+        event: params.eventKey,
+        message: waMsg,
+      });
+    }
     logs.push(await dbLogNotification({
       eventKey: params.eventKey,
       channel: 'WHATSAPP',

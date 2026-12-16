@@ -22,10 +22,25 @@ export function ShopClient({ initialProducts }: { initialProducts: Product[] }) 
   const [sort, setSort] = useState<'pop' | 'low' | 'high' | 'rating'>('pop');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const spKey = sp.toString();
   useEffect(() => {
-    const nextQ = sp.get('q');
-    if (nextQ !== null) setQ(nextQ);
-  }, [sp]);
+    const nextQ = sp.get('q') || '';
+    const nextCat = sp.get('cat');
+    const nextCrop = sp.get('crop');
+    const nextSeason = sp.get('season');
+    const nextProblem = sp.get('problem') || '';
+    setQ(nextQ);
+    setCats(nextCat ? [nextCat] : []);
+    setCrops(nextCrop ? [nextCrop] : []);
+    setSeasons(nextSeason ? [nextSeason] : []);
+    setProblem(nextProblem);
+    setMaxPrice(7500);
+    setDrawerOpen(false);
+    if (typeof window !== 'undefined' && (nextCat || nextCrop || nextSeason || nextProblem || nextQ)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spKey]);
 
   const toggle = (arr: string[], val: string, setter: (v: string[]) => void) => {
     setter(arr.includes(val) ? arr.filter(x => x !== val) : [...arr, val]);

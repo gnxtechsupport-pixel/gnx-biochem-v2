@@ -35,7 +35,8 @@ export default function CustomerAccountPage() {
   const [phoneInput, setPhoneInput] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
-  const [devOtp, setDevOtp] = useState('');
+  const [otpMsg, setOtpMsg] = useState('');
+  const [gatewayUnavailable, setGatewayUnavailable] = useState(false);
   const [authErr, setAuthErr] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -102,6 +103,8 @@ export default function CustomerAccountPage() {
   const sendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthErr('');
+    setOtpMsg('');
+    setGatewayUnavailable(false);
     setAuthBusy(true);
     try {
       const r = await fetch('/api/customer/otp/send', {
@@ -109,12 +112,14 @@ export default function CustomerAccountPage() {
         body: JSON.stringify({ phone: phoneInput }),
       });
       const d = await r.json();
-      if (!r.ok) { setAuthErr(d.error || 'Could not send OTP'); return; }
-      setOtpSent(true);
-      if (d.devOtp) {
-        setDevOtp(d.devOtp);
-        setOtpInput(d.devOtp);
+      if (!r.ok) {
+        if (d.gatewayUnavailable) setGatewayUnavailable(true);
+        setAuthErr(d.error || 'Could not send OTP');
+        return;
       }
+      setOtpSent(true);
+      setOtpInput('');
+      setOtpMsg(d.message || '');
     } finally {
       setAuthBusy(false);
     }
@@ -266,6 +271,22 @@ export default function CustomerAccountPage() {
                   />
                 </div>
                 {authErr && <p className="co-err">{authErr}</p>}
+                {gatewayUnavailable && (
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+                    <Link className="btn" href="/track" style={{ flex: 1, textAlign: 'center', fontSize: 13.5, padding: '10px 14px' }}>
+                      {t('track_nav')} →
+                    </Link>
+                    <a
+                      className="btn ghost"
+                      href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent('Hi GNX Biochem, I need help with my account or order [WEB]')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ flex: 1, textAlign: 'center', fontSize: 13.5, padding: '10px 14px' }}
+                    >
+                      WhatsApp Helpline
+                    </a>
+                  </div>
+                )}
                 <button className="btn clay block" type="submit" disabled={authBusy} style={{ padding: 14 }}>
                   {authBusy ? t('acc_sending') : t('acc_send_otp')}
                 </button>
@@ -273,8 +294,7 @@ export default function CustomerAccountPage() {
             ) : (
               <form onSubmit={verifyOtp}>
                 <div className="freeship-bar" style={{ marginBottom: 14 }}>
-                  {t('acc_otp_sent')} <b>+91 {phoneInput}</b>
-                  {devOtp && <div style={{ marginTop: 4 }}>OTP: <b style={{ fontSize: 16, letterSpacing: '0.12em' }}>{devOtp}</b></div>}
+                  {otpMsg || `${t('acc_otp_sent')} +91 ${phoneInput}`}
                 </div>
                 <label className="cust-lbl">{t('acc_enter_otp')}</label>
                 <input
@@ -284,6 +304,7 @@ export default function CustomerAccountPage() {
                   placeholder="6-digit OTP"
                   value={otpInput}
                   onChange={e => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  autoComplete="one-time-code"
                   required
                 />
                 {authErr && <p className="co-err">{authErr}</p>}
@@ -294,7 +315,7 @@ export default function CustomerAccountPage() {
                   type="button"
                   className="btn ghost block"
                   style={{ marginTop: 10 }}
-                  onClick={() => { setOtpSent(false); setOtpInput(''); setDevOtp(''); setAuthErr(''); }}
+                  onClick={() => { setOtpSent(false); setOtpInput(''); setOtpMsg(''); setAuthErr(''); }}
                 >
                   {t('acc_change_mob')}
                 </button>
@@ -334,10 +355,20 @@ export default function CustomerAccountPage() {
               {data?.profile.acres ? ` (${data.profile.acres} ${t('acres')})` : ''}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <Link className="btn clay" href="/shop">{t('acc_shop_inputs')}</Link>
-            <button type="button" className="btn ghost" style={{ color: '#fff', borderColor: '#fff' }} onClick={logoutCustomer}>
-              {t('acc_sign_out')}
+            <button
+              type="button"
+              className="btn ghost btn-signout"
+              onClick={logoutCustomer}
+              aria-label={t('acc_sign_out')}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>{t('acc_sign_out')}</span>
             </button>
           </div>
         </div>

@@ -229,7 +229,7 @@ export default function CheckoutPage() {
             </div>
             <div style={{ marginTop: 20, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn" onClick={() => setShowInvoice(true)}>🧾 {t('print_inv')}</button>
-              <Link className="btn clay" href={`/track?q=${encodeURIComponent(placedOrder.id)}`}>{t('track_this')}</Link>
+              <Link className="btn clay" href={`/track?q=${encodeURIComponent(placedOrder.id)}&phone=${encodeURIComponent(placedOrder.customer.phone)}`}>{t('track_this')}</Link>
               <a className="btn ghost" href={`https://wa.me/${GNX_PHONE}?text=${encodeURIComponent(waMsg)}`} target="_blank" rel="noopener noreferrer">{t('send_wa')}</a>
             </div>
           </div>

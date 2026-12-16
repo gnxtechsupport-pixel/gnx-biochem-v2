@@ -235,9 +235,9 @@ export class RazorpayGatewayError extends Error {
 }
 
 export function getRazorpayConfig() {
-  const keyId = process.env.RAZORPAY_KEY_ID || '';
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || '';
+  const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
   const liveReady = keyId.startsWith('rzp_') && !keyId.includes('xxxx') && keySecret.length >= 10;
   return { keyId, keySecret, webhookSecret, liveReady };
 }
@@ -284,11 +284,13 @@ export async function createRazorpayOrder(amountInr: number, receiptId: string, 
   } catch (err: unknown) {
     const e = err as { statusCode?: number; error?: { description?: string; code?: string }; message?: string };
     const status = e?.statusCode === 401 ? 401 : 500;
-    const description =
-      e?.error?.description ||
-      e?.message ||
-      (status === 401 ? 'Razorpay authentication failed.' : 'Razorpay order creation failed.');
-    throw new RazorpayGatewayError(description, status);
+    const rawDesc = e?.error?.description || e?.message || 'Unknown Razorpay error';
+    console.error('[Razorpay] Order creation failed:', { status, code: e?.error?.code, rawDesc });
+    const friendlyMessage =
+      status === 401
+        ? 'Online payment gateway is temporarily unavailable due to gateway authentication. Please choose Cash on Delivery (COD) or try again shortly.'
+        : 'Unable to initialize online payment right now. Please try again or choose Cash on Delivery (COD).';
+    throw new RazorpayGatewayError(friendlyMessage, status);
   }
 }
 
