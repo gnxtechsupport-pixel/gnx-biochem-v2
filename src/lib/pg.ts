@@ -356,6 +356,61 @@ async function createAndInitClient(): Promise<PgClientLike> {
       `UPDATE product_packs SET price = 750 WHERE product_id = 'novel' AND size = '500 ml' AND price = 751`
     );
 
+    // One-time December 2026 official price list migration (runs once per DB so future Admin edits are preserved)
+    const { rows: migRows } = await client.query<{ id: number }>(
+      `SELECT id FROM store_settings WHERE id = 20261217`
+    );
+    if (!migRows.length) {
+      const priceUpdates: [string, string, number, number][] = [
+        ['novel', '500 ml', 600, 650],
+        ['novel', '1 L', 1000, 1200],
+        ['bf_azotobacter', '500 ml', 550, 650],
+        ['bf_azotobacter', '1 L', 750, 850],
+        ['bf_acetobacter', '500 ml', 550, 650],
+        ['bf_acetobacter', '1 L', 750, 850],
+        ['bf_azospirillum', '500 ml', 550, 650],
+        ['bf_azospirillum', '1 L', 750, 850],
+        ['bf_rhizobium', '500 ml', 550, 650],
+        ['bf_rhizobium', '1 L', 750, 850],
+        ['bf_psb', '500 ml', 550, 650],
+        ['bf_psb', '1 L', 750, 850],
+        ['bf_consortia', '500 ml', 550, 650],
+        ['bf_consortia', '1 L', 750, 850],
+        ['bf_carrier_consortia', '500 ml', 550, 650],
+        ['bf_carrier_consortia', '1 L', 750, 850],
+        ['bf_ferm_liquid', '500 ml', 550, 650],
+        ['bf_ferm_liquid', '1 L', 750, 850],
+        ['bf_psfb', '500 ml', 550, 650],
+        ['bf_psfb', '1 L', 750, 850],
+        ['bf_kmb', '500 ml', 550, 650],
+        ['bf_kmb', '1 L', 750, 850],
+        ['bf_zsb', '500 ml', 550, 650],
+        ['bf_zsb', '1 L', 750, 850],
+        ['mycognx', '1 kg', 400, 500],
+        ['mycognx', '4 kg', 2300, 2500],
+        ['gold', '100 g', 400, 500],
+        ['gold', '200 g', 800, 1000],
+        ['kit_turm_veg', '1 kit', 1400, 1600],
+        ['kit_turm_rep', '1 kit', 1300, 1500],
+        ['kit_cane_veg', '1 kit', 1400, 1600],
+        ['kit_cane_rep', '1 kit', 1300, 1500],
+        ['kit_tom_rep', '1 kit', 1400, 1600],
+        ['kit_tom_veg', '1 kit', 1300, 1500],
+        ['kit_veg_rep', '1 kit', 1400, 1600],
+        ['kit_veg_veg', '1 kit', 1300, 1500],
+      ];
+      for (const [pid, sz, sellPrice, mrp] of priceUpdates) {
+        await client.query(
+          `UPDATE product_packs SET price = $1, mrp = $2 WHERE product_id = $3 AND size = $4`,
+          [sellPrice, mrp, pid, sz]
+        );
+      }
+      await client.query(
+        `INSERT INTO store_settings (id, data) VALUES (20261217, $1::jsonb) ON CONFLICT (id) DO NOTHING`,
+        [JSON.stringify({ migration: 'price_list_2026_12_17', appliedAt: new Date().toISOString() })]
+      );
+    }
+
     // Replace legacy phone number (+91 84228 44244 / 8422844244) in existing blogs & notification templates
     const { rows: blogRows } = await client.query<{
       slug: string;

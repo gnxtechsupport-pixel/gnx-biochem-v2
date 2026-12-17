@@ -76,13 +76,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 750,
-          "mrp": null
+          "price": 600,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 1400,
-          "mrp": null
+          "price": 1000,
+          "mrp": 1200
         }
       ],
       "desc": "Banana-pseudostem organic bio-stimulant developed and tested at NAU, Navsari. It holds flowers, reduces fruit drop, increases fruit size and drives vigorous roots, with naturally-occurring plant growth promoters (NAA, Cytokinin, GA3).",
@@ -137,13 +137,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 450,
-          "mrp": null
+          "price": 400,
+          "mrp": 500
         },
         {
           "size": "4 kg",
-          "price": 1600,
-          "mrp": null
+          "price": 2300,
+          "mrp": 2500
         }
       ],
       "desc": "Mycorrhizal bio-fertilizer (VAM). Living mycorrhiza extend the root system and unlock the phosphorus and zinc already locked in your soil. Independent trials show a +5–15% yield gain alongside your normal fertiliser programme.",
@@ -183,13 +183,13 @@
       "packs": [
         {
           "size": "100 g",
-          "price": 600,
-          "mrp": null
+          "price": 400,
+          "mrp": 500
         },
         {
           "size": "200 g",
-          "price": 1000,
-          "mrp": null
+          "price": 800,
+          "mrp": 1000
         }
       ],
       "desc": "The strength of mycorrhiza made fully water-soluble, for drip and foliar use on grapes, pomegranate and vegetables. Builds a stronger root network for better uptake of water and nutrients.",
@@ -673,13 +673,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Nitrogen-fixing bio-fertilizer for pulses and legumes. Fixes atmospheric nitrogen in the root nodules so the crop needs less urea.",
@@ -715,13 +715,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Associative nitrogen-fixer that also releases natural growth promoters, improving root growth and vigour for all crops.",
@@ -758,13 +758,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Free-living nitrogen-fixing bacteria for all crops; also supports germination and seedling vigour (45–250 kg N/ha/year fixed).",
@@ -801,13 +801,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Nitrogen-fixing bio-fertilizer, especially suited to sugarcane, where it colonises the plant and fixes nitrogen even at high sugar concentrations.",
@@ -843,13 +843,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Frees the phosphorus locked up in the soil, making it available to the crop and improving fertiliser-use efficiency.",
@@ -885,13 +885,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Fungal phosphate solubiliser for a sustained, slow release of locked phosphorus through the season.",
@@ -927,13 +927,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Mobilises the potassium fixed in the soil, supporting fruit development, quality and crop resistance — useful even in salt-affected conditions.",
@@ -969,13 +969,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Frees locked zinc through rhizosphere colonisation, correcting one of the most common hidden deficiencies in Indian soils.",
@@ -1011,13 +1011,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Liquid bio-fertilizer for P & K supplementation — cuts phosphatic & potash fertiliser use by 20–25% and boosts vigour, quality and yield.",
@@ -1053,13 +1053,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 300,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 550,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "Fermented organic biology produced with mountain micro-organisms (yeast, fungi, bacteria) that unlocks soil nutrients and can be used at any crop stage.",
@@ -1095,13 +1095,13 @@
       "packs": [
         {
           "size": "500 ml",
-          "price": 400,
-          "mrp": null
+          "price": 550,
+          "mrp": 650
         },
         {
           "size": "1 L",
-          "price": 700,
-          "mrp": null
+          "price": 750,
+          "mrp": 850
         }
       ],
       "desc": "A carrier-based consortium of free-living nitrogen-fixing, phosphate-solubilising and potash-mobilising bacteria — a holistic N-P-K biology that also improves seed germination and seedling vigour, with longer shelf stability than liquid.",
@@ -1175,8 +1175,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1600,
-          "mrp": null
+          "price": 1300,
+          "mrp": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for tomato at the vegetative stage — built for root & early growth. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1225,8 +1225,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1600,
-          "mrp": null
+          "price": 1400,
+          "mrp": 1600
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for turmeric at the vegetative stage — built for root & rhizome development. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1275,8 +1275,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1600,
-          "mrp": null
+          "price": 1300,
+          "mrp": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for vegetables at the vegetative stage — built for vigorous early growth & high yield. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1325,8 +1325,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1600,
-          "mrp": null
+          "price": 1400,
+          "mrp": 1600
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for sugarcane at the vegetative stage — built for strong tillering, root to shoot. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1375,8 +1375,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1500,
-          "mrp": null
+          "price": 1400,
+          "mrp": 1600
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for tomato at the reproductive stage — built for more flowers, more fruits. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1425,8 +1425,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1500,
-          "mrp": null
+          "price": 1300,
+          "mrp": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for turmeric at the reproductive stage — built for bigger rhizomes, better yield. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1475,8 +1475,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1500,
-          "mrp": null
+          "price": 1400,
+          "mrp": 1600
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for vegetables at the reproductive stage — built for better bloom, better harvest. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1525,8 +1525,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1500,
-          "mrp": null
+          "price": 1300,
+          "mrp": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for sugarcane at the reproductive stage — built for cane weight & sugar naturally. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
