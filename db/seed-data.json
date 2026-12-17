@@ -1094,12 +1094,12 @@
       "reviews": 140,
       "packs": [
         {
-          "size": "500 g",
+          "size": "500 ml",
           "price": 400,
           "mrp": null
         },
         {
-          "size": "1 kg",
+          "size": "1 L",
           "price": 700,
           "mrp": null
         }
@@ -1108,7 +1108,7 @@
       "dose": [
         [
           "All crops",
-          "1–2 kg / acre",
+          "1–2 L / acre",
           "Soil application with organic matter"
         ]
       ],
@@ -1563,7 +1563,7 @@
       "id": "kit_fruit_booster",
       "name": "Universal Fruit Booster Bio Kit",
       "cat": "kit",
-      "img": "kit_tom_rep.jpg",
+      "img": "kit_fruit_booster.jpg",
       "crops": [
         "Banana",
         "Grapes",

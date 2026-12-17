@@ -190,7 +190,7 @@ function defaultAcreDose(id: string, cat: string) {
     mic_boron:     { qtyPerAcre: 0.5, unit: 'kg',  label: '250–500 g / acre (1–2 g/L foliar)' },
     mic_mag:       { qtyPerAcre: 10,  unit: 'kg',  label: '10 kg / acre (soil) or 10 g/L foliar' },
     bio_sanjivani: { qtyPerAcre: 10,  unit: 'kg',  label: '10 kg / acre (broadcast with compost)' },
-    bf_carrier_consortia: { qtyPerAcre: 1, unit: 'kg', label: '1–2 kg / acre (soil with organic matter)' },
+    bf_carrier_consortia: { qtyPerAcre: 1, unit: 'L', label: '1–2 L / acre (soil with organic matter)' },
   };
   if (map[id]) return map[id];
   if (cat === 'bio-fertilizer') return { qtyPerAcre: 1, unit: 'L', label: '1 L / acre (drip or soil drench)' };
@@ -336,18 +336,21 @@ async function createAndInitClient(): Promise<PgClientLike> {
     await client.query(
       `UPDATE products
        SET img = $1, dose = $2::jsonb, acre_dose = $3::jsonb
-       WHERE id = 'bf_carrier_consortia' AND img = 'bf_h.jpg'`,
+       WHERE id = 'bf_carrier_consortia'`,
       [
         'bf_carrier_consortia.jpg',
-        JSON.stringify([['All crops', '1–2 kg / acre', 'Soil application with organic matter']]),
-        JSON.stringify({ qtyPerAcre: 1, unit: 'kg', label: '1–2 kg / acre (soil with organic matter)' }),
+        JSON.stringify([['All crops', '1–2 L / acre', 'Soil application with organic matter']]),
+        JSON.stringify({ qtyPerAcre: 1, unit: 'L', label: '1–2 L / acre (soil with organic matter)' }),
       ]
     );
     await client.query(
-      `UPDATE product_packs SET size = '500 g' WHERE product_id = 'bf_carrier_consortia' AND size = '500 ml'`
+      `UPDATE product_packs SET size = '500 ml' WHERE product_id = 'bf_carrier_consortia' AND size = '500 g'`
     );
     await client.query(
-      `UPDATE product_packs SET size = '1 kg' WHERE product_id = 'bf_carrier_consortia' AND size = '1 L'`
+      `UPDATE product_packs SET size = '1 L' WHERE product_id = 'bf_carrier_consortia' AND size = '1 kg'`
+    );
+    await client.query(
+      `UPDATE products SET img = 'kit_fruit_booster.jpg' WHERE id = 'kit_fruit_booster' AND img = 'kit_tom_rep.jpg'`
     );
     await client.query(
       `UPDATE product_packs SET price = 750 WHERE product_id = 'novel' AND size = '500 ml' AND price = 751`

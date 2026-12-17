@@ -58,7 +58,7 @@ export const CATS = [
   { id: 'mycorrhiza',    img: 'mycognx.jpg',      i18n: ['Mycorrhiza', 'माइकोराइज़ा', 'मायकोरायझा', 'માઇકોરાઇઝા'] },
   { id: 'water-soluble', img: 'ws_npk191919.jpg', i18n: ['Water Soluble Fertilizers', 'जल-घुलनशील उर्वरक', 'विद्राव्य खते', 'પાણીમાં દ્રાવ્ય ખાતર'] },
   { id: 'bio-fertilizer',img: 'bf_h.jpg',         i18n: ['Bio-fertilizers', 'जैव उर्वरक', 'जैविक खते', 'જૈવિક ખાતર'] },
-  { id: 'kit',           img: 'kit_tom_rep.jpg',  i18n: ['Crop Kits', 'फसल किट', 'पीक किट', 'પાક કિટ'] },
+  { id: 'kit',           img: 'kit_fruit_booster.jpg', i18n: ['Crop Kits', 'फसल किट', 'पीक किट', 'પાક કિટ'] },
   { id: 'sulphate',      img: 'mic_znhepta.jpg',  i18n: ['Sulphates', 'सल्फेट', 'सल्फेट', 'સલ્ફેટ'] },
   { id: 'organic',       img: 'org_manure.jpg',   i18n: ['Organic Fertilizers', 'जैविक खाद', 'सेंद्रिय खते', 'સેન્દ્રિય ખાતર'] },
 ];
@@ -128,7 +128,7 @@ export const FORM_I18N: Record<string, string[]> = {
   granules:        ['Granules', 'दानेदार', 'दाणेदार', 'દાણાદાર'],
   ws_powder:       ['Water-soluble powder', 'जल-घुलनशील पाउडर', 'विद्राव्य भुकटी', 'દ્રાવ્ય પાવડર'],
   powder_granules: ['Powder / granules', 'पाउडर / दाने', 'भुकटी / दाणेदार', 'પાવડર / દાણા'],
-  carrier_powder:  ['Powder (carrier-based)', 'पाउडर (कैरियर-आधारित)', 'भुकटी (कॅरिअर-आधारित)', 'પાવડર (કૅરિયર-આધારિત)'],
+  carrier_powder:  ['Carrier-based', 'कैरियर-आधारित', 'कॅरिअर-आधारित', 'કૅરિયર-આધારિત'],
   kit:             ['Combo Kit', 'कॉम्बो किट', 'कॉम्बो किट', 'કોમ્બો કિટ'],
 };
 
