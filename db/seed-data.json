@@ -75,14 +75,19 @@
       "reviews": 312,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 600,
-          "mrp": 650
+          "mrp": 650,
+          "price": 600
         },
         {
           "size": "1 L",
-          "price": 1000,
-          "mrp": 1200
+          "mrp": 1200,
+          "price": 1000
         }
       ],
       "desc": "Banana-pseudostem organic bio-stimulant developed and tested at NAU, Navsari. It holds flowers, reduces fruit drop, increases fruit size and drives vigorous roots, with naturally-occurring plant growth promoters (NAA, Cytokinin, GA3).",
@@ -118,7 +123,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "mycognx",
@@ -137,13 +143,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 400,
-          "mrp": 500
+          "mrp": 550,
+          "price": 450
         },
         {
           "size": "4 kg",
-          "price": 2300,
-          "mrp": 2500
+          "mrp": 2200,
+          "price": 1800
         }
       ],
       "desc": "Mycorrhizal bio-fertilizer (VAM). Living mycorrhiza extend the root system and unlock the phosphorus and zinc already locked in your soil. Independent trials show a +5–15% yield gain alongside your normal fertiliser programme.",
@@ -164,7 +170,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "gold",
@@ -183,13 +190,13 @@
       "packs": [
         {
           "size": "100 g",
-          "price": 400,
-          "mrp": 500
+          "mrp": 500,
+          "price": 400
         },
         {
           "size": "200 g",
-          "price": 800,
-          "mrp": 1000
+          "mrp": 1000,
+          "price": 800
         }
       ],
       "desc": "The strength of mycorrhiza made fully water-soluble, for drip and foliar use on grapes, pomegranate and vegetables. Builds a stronger root network for better uptake of water and nutrients.",
@@ -209,7 +216,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_191919",
@@ -230,13 +238,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 250,
-          "mrp": null
+          "mrp": 600,
+          "price": 500
         },
         {
           "size": "25 kg",
-          "price": 5000,
-          "mrp": null
+          "mrp": 8750,
+          "price": 7500
         }
       ],
       "desc": "A 100% water-soluble, balanced fertiliser with 19% Nitrogen, 19% Phosphorus and 19% Potassium. Ideal for all field, fruit, vegetable, plantation and flower crops through drip (fertigation) or foliar spray for quick uptake and all-round growth.",
@@ -262,7 +270,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_134013",
@@ -282,13 +291,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 275,
-          "mrp": null
+          "mrp": 700,
+          "price": 400
         },
         {
           "size": "25 kg",
-          "price": 4800,
-          "mrp": null
+          "mrp": 8750,
+          "price": 7500
         }
       ],
       "desc": "A high-phosphorus water-soluble NPK for the early, root-building stage of the crop. The high P drives strong root development and early establishment after transplanting.",
@@ -308,7 +317,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_126100",
@@ -328,13 +338,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 300,
-          "mrp": null
+          "mrp": 850,
+          "price": 500
         },
         {
           "size": "25 kg",
-          "price": 7500,
-          "mrp": null
+          "mrp": 8750,
+          "price": 7500
         }
       ],
       "desc": "Mono-ammonium phosphate (MAP 12:61:00) — a concentrated, fully water-soluble phosphorus source for root development and early growth, with a little starter nitrogen.",
@@ -354,7 +364,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_005234",
@@ -375,13 +386,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 300,
-          "mrp": null
+          "mrp": 660,
+          "price": 500
         },
         {
           "size": "25 kg",
-          "price": 7500,
-          "mrp": null
+          "mrp": 11250,
+          "price": 10000
         }
       ],
       "desc": "Mono-potassium phosphate (MKP 00:52:34) with 52% Phosphorus and 34% Potassium, completely free of nitrogen — ideal for the flowering, fruit-setting and fruit-development stages when the crop needs P and K without extra nitrogen.",
@@ -407,7 +418,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_130045",
@@ -428,13 +440,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 250,
-          "mrp": null
+          "mrp": 600,
+          "price": 500
         },
         {
           "size": "25 kg",
-          "price": 5500,
-          "mrp": null
+          "mrp": 8750,
+          "price": 7500
         }
       ],
       "desc": "Potassium Nitrate (13:00:45) — a premium, fully water-soluble fertiliser with 13% nitrate Nitrogen and 45% Potassium for the fruiting stage. Improves fruit size, weight, colour, sweetness, shelf life and market value.",
@@ -460,7 +472,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_174400",
@@ -477,12 +490,17 @@
       "badge": "rooting",
       "rating": 4.5,
       "reviews": 84,
-      "enquire": true,
+      "enquire": false,
       "packs": [
         {
+          "size": "1 kg",
+          "mrp": 600,
+          "price": 350
+        },
+        {
           "size": "25 kg",
-          "price": 0,
-          "mrp": null
+          "mrp": 8750,
+          "price": 6500
         }
       ],
       "desc": "Urea Phosphate (17:44:00) — a fully water-soluble source of nitrogen and a high dose of phosphorus, for strong early rooting and establishment. Its mild acidifying action also helps keep drip lines clean.",
@@ -527,13 +545,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 180,
-          "mrp": null
+          "mrp": 750,
+          "price": 650
         },
         {
           "size": "25 kg",
-          "price": 3800,
-          "mrp": null
+          "mrp": 10000,
+          "price": 8500
         }
       ],
       "desc": "Sulphate of Potash (00:00:50) — a chloride-free potassium source with sulphur, for crop quality, colour, taste and shelf life, especially in quality-sensitive fruit and vegetables.",
@@ -553,7 +571,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_calnit",
@@ -573,13 +592,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 130,
-          "mrp": null
+          "mrp": 400,
+          "price": 300
         },
         {
           "size": "25 kg",
-          "price": 2500,
-          "mrp": null
+          "mrp": 8750,
+          "price": 6000
         }
       ],
       "desc": "Calcium Nitrate granules — readily-available nitrate Nitrogen plus Calcium for strong cell walls and firm fruit. Helps prevent calcium-deficiency disorders: blossom-end rot in tomato and chilli, tip burn in lettuce and cabbage, and bitter pit in apple.",
@@ -610,7 +629,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "ws_zincchel",
@@ -626,12 +646,17 @@
       "badge": "micronutrient",
       "rating": 4.6,
       "reviews": 84,
-      "enquire": true,
+      "enquire": false,
       "packs": [
         {
           "size": "1 kg",
-          "price": 0,
-          "mrp": null
+          "mrp": 650,
+          "price": 550
+        },
+        {
+          "size": "25 kg",
+          "mrp": 16250,
+          "price": 13750
         }
       ],
       "desc": "Fully chelated (EDTA) zinc that stays available to the plant even in alkaline soils. A 100% water-soluble micronutrient that corrects zinc deficiency — the most common micronutrient shortage in Indian soils — for better greening, growth and yield.",
@@ -672,14 +697,19 @@
       "reviews": 174,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Nitrogen-fixing bio-fertilizer for pulses and legumes. Fixes atmospheric nitrogen in the root nodules so the crop needs less urea.",
@@ -699,7 +729,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_azospirillum",
@@ -714,14 +745,19 @@
       "reviews": 195,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Associative nitrogen-fixer that also releases natural growth promoters, improving root growth and vigour for all crops.",
@@ -741,7 +777,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_azotobacter",
@@ -757,14 +794,19 @@
       "reviews": 188,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Free-living nitrogen-fixing bacteria for all crops; also supports germination and seedling vigour (45–250 kg N/ha/year fixed).",
@@ -784,7 +826,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_acetobacter",
@@ -800,14 +843,19 @@
       "reviews": 188,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Nitrogen-fixing bio-fertilizer, especially suited to sugarcane, where it colonises the plant and fixes nitrogen even at high sugar concentrations.",
@@ -827,7 +875,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_psb",
@@ -842,14 +891,19 @@
       "reviews": 132,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Frees the phosphorus locked up in the soil, making it available to the crop and improving fertiliser-use efficiency.",
@@ -869,7 +923,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_psfb",
@@ -884,14 +939,19 @@
       "reviews": 139,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Fungal phosphate solubiliser for a sustained, slow release of locked phosphorus through the season.",
@@ -911,7 +971,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_kmb",
@@ -926,14 +987,19 @@
       "reviews": 132,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Mobilises the potassium fixed in the soil, supporting fruit development, quality and crop resistance — useful even in salt-affected conditions.",
@@ -953,7 +1019,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_zsb",
@@ -968,14 +1035,19 @@
       "reviews": 132,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Frees locked zinc through rhizosphere colonisation, correcting one of the most common hidden deficiencies in Indian soils.",
@@ -995,7 +1067,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_consortia",
@@ -1010,14 +1083,19 @@
       "reviews": 174,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Liquid bio-fertilizer for P & K supplementation — cuts phosphatic & potash fertiliser use by 20–25% and boosts vigour, quality and yield.",
@@ -1037,7 +1115,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_ferm_liquid",
@@ -1052,14 +1131,19 @@
       "reviews": 188,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "Fermented organic biology produced with mountain micro-organisms (yeast, fungi, bacteria) that unlocks soil nutrients and can be used at any crop stage.",
@@ -1079,7 +1163,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bf_carrier_consortia",
@@ -1094,14 +1179,19 @@
       "reviews": 140,
       "packs": [
         {
+          "size": "250 ml",
+          "mrp": 450,
+          "price": 300
+        },
+        {
           "size": "500 ml",
-          "price": 550,
-          "mrp": 650
+          "mrp": 650,
+          "price": 550
         },
         {
           "size": "1 L",
-          "price": 750,
-          "mrp": 850
+          "mrp": 850,
+          "price": 750
         }
       ],
       "desc": "A carrier-based consortium of free-living nitrogen-fixing, phosphate-solubilising and potash-mobilising bacteria — a holistic N-P-K biology that also improves seed germination and seedling vigour, with longer shelf stability than liquid.",
@@ -1121,13 +1211,14 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "bio_sanjivani",
       "name": "GNX Bio Sanjivani",
       "cat": "bio-fertilizer",
-      "img": "org_manure.jpg",
+      "img": "bio_sanjivani.jpg",
       "crops": [
         "All crops"
       ],
@@ -1175,8 +1266,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1300,
-          "mrp": 1500
+          "mrp": 1500,
+          "price": 1400
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for tomato at the vegetative stage — built for root & early growth. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1207,7 +1298,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_turm_veg",
@@ -1225,8 +1317,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1400,
-          "mrp": 1600
+          "mrp": 1600,
+          "price": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for turmeric at the vegetative stage — built for root & rhizome development. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1257,7 +1349,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_veg_veg",
@@ -1275,8 +1368,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1300,
-          "mrp": 1500
+          "mrp": 1500,
+          "price": 1400
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for vegetables at the vegetative stage — built for vigorous early growth & high yield. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1307,7 +1400,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_cane_veg",
@@ -1325,8 +1419,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1400,
-          "mrp": 1600
+          "mrp": 1600,
+          "price": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for sugarcane at the vegetative stage — built for strong tillering, root to shoot. Contains Organic Fermented Manure, Azospirillum, Acetobacter and Carrier-Based Consortia (500 ml each) plus Mycorrhizal (100 g). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1357,7 +1451,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_tom_rep",
@@ -1375,8 +1470,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1400,
-          "mrp": 1600
+          "mrp": 1600,
+          "price": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for tomato at the reproductive stage — built for more flowers, more fruits. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1407,7 +1502,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_turm_rep",
@@ -1425,8 +1521,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1300,
-          "mrp": 1500
+          "mrp": 1500,
+          "price": 1400
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for turmeric at the reproductive stage — built for bigger rhizomes, better yield. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1457,7 +1553,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_veg_rep",
@@ -1475,8 +1572,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1400,
-          "mrp": 1600
+          "mrp": 1600,
+          "price": 1500
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for vegetables at the reproductive stage — built for better bloom, better harvest. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1507,7 +1604,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_cane_rep",
@@ -1525,8 +1623,8 @@
       "packs": [
         {
           "size": "1 kit",
-          "price": 1300,
-          "mrp": 1500
+          "mrp": 1500,
+          "price": 1400
         }
       ],
       "desc": "A scientifically developed, stage-wise bio-nutrition kit for sugarcane at the reproductive stage — built for cane weight & sugar naturally. Contains PSB, KMB, ZSB, Phosphate Solubilising Fungal Bio-fertilizer and Liquid Consortia (500 ml each). It improves soil fertility, microbial activity and nutrient availability for strong, uniform growth and higher yield.",
@@ -1557,7 +1655,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "kit_fruit_booster",
@@ -1621,13 +1720,13 @@
       "packs": [
         {
           "size": "1 kg",
-          "price": 140,
-          "mrp": null
+          "mrp": 400,
+          "price": 250
         },
         {
           "size": "25 kg",
-          "price": 1200,
-          "mrp": null
+          "mrp": 8750,
+          "price": 6500
         }
       ],
       "desc": "Magnesium Sulphate (Mg 9.5, S 12) — corrects magnesium deficiency, the cause of pale, yellowing between leaf veins, and supports chlorophyll and photosynthesis for greener, more productive leaves. 100% water-soluble.",
@@ -1647,7 +1746,8 @@
         "Kharif",
         "Rabi",
         "Summer"
-      ]
+      ],
+      "enquire": false
     },
     {
       "id": "mic_fer",
@@ -1949,12 +2049,17 @@
       "reviews": 70,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 400,
+          "price": 280
+        },
+        {
+          "size": "5 kg",
+          "mrp": 700,
+          "price": 400
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "Rich organic manure — GNX Amrut rebuilds tired soil, improves structure and feeds soil biology.",
       "dose": [
         [
@@ -1986,12 +2091,17 @@
       "reviews": 88,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 400,
+          "price": 280
+        },
+        {
+          "size": "5 kg",
+          "mrp": 700,
+          "price": 400
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "Bio-enriched organic manure fortified with beneficial biology (nitrogen, phosphorus and potash cultures) for a stronger, living soil foundation.",
       "dose": [
         [
@@ -2023,12 +2133,17 @@
       "reviews": 52,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 400,
+          "price": 280
+        },
+        {
+          "size": "5 kg",
+          "mrp": 700,
+          "price": 400
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "Bhumi Poshan — quality city compost that raises soil organic matter the affordable way.",
       "dose": [
         [
@@ -2060,12 +2175,17 @@
       "reviews": 52,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 350,
+          "price": 260
+        },
+        {
+          "size": "5 kg",
+          "mrp": 1500,
+          "price": 600
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "A natural, phosphorus-rich organic manure for sustained phosphorus supply.",
       "dose": [
         [
@@ -2097,12 +2217,17 @@
       "reviews": 43,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 350,
+          "price": 260
+        },
+        {
+          "size": "5 kg",
+          "mrp": 1500,
+          "price": 600
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "A natural potash source derived from molasses, for quality and fruiting.",
       "dose": [
         [
@@ -2134,12 +2259,17 @@
       "reviews": 52,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 400,
+          "price": 280
+        },
+        {
+          "size": "5 kg",
+          "mrp": 700,
+          "price": 400
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "Fermented organic manure that wakes up the soil and boosts microbial activity.",
       "dose": [
         [
@@ -2172,12 +2302,17 @@
       "reviews": 61,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 400,
+          "price": 280
+        },
+        {
+          "size": "5 kg",
+          "mrp": 700,
+          "price": 400
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "A crop-specific organic manure blended for the nutrient needs of maize, for vigorous growth and better cob filling.",
       "dose": [
         [
@@ -2210,12 +2345,17 @@
       "reviews": 52,
       "packs": [
         {
-          "size": "50 kg",
-          "price": 0,
-          "mrp": null
+          "size": "1 kg",
+          "mrp": 400,
+          "price": 280
+        },
+        {
+          "size": "5 kg",
+          "mrp": 700,
+          "price": 400
         }
       ],
-      "enquire": true,
+      "enquire": false,
       "desc": "A crop-specific organic manure blended for sugarcane, for strong tillering, cane weight and sugar.",
       "dose": [
         [
@@ -2232,6 +2372,53 @@
         "Kharif",
         "Rabi",
         "Summer"
+      ]
+    },
+    {
+      "id": "org_vermi",
+      "name": "GNX Vermi Compost",
+      "cat": "organic",
+      "img": "org_vermi.jpg",
+      "crops": [
+        "All crops",
+        "Vegetables",
+        "Fruits",
+        "Sugarcane",
+        "Turmeric"
+      ],
+      "season": [
+        "Kharif",
+        "Rabi",
+        "Summer"
+      ],
+      "badge": "100% Organic",
+      "rating": 4.8,
+      "reviews": 34,
+      "enquire": false,
+      "packs": [
+        {
+          "size": "1 kg",
+          "mrp": 350,
+          "price": 250
+        },
+        {
+          "size": "5 kg",
+          "mrp": 800,
+          "price": 500
+        }
+      ],
+      "desc": "100% pure earthworm-processed organic manure rich in humic acid, beneficial soil microbes, and slow-release plant nutrients that boost soil porosity and water retention.",
+      "dose": [
+        [
+          "All crops",
+          "50–100 kg / acre or 1–2 kg / plant",
+          "Mix into topsoil near root zone"
+        ]
+      ],
+      "bullets": [
+        "100% pure earthworm-digested organic compost",
+        "Improves soil aeration, humus & moisture holding",
+        "Zero chemical residue — safe for kitchen gardens & farms"
       ]
     }
   ],

@@ -328,16 +328,22 @@ export default function AdminPage() {
           {/* ===== PRODUCTS & INVENTORY ===== */}
           {tab === 'products' && (() => {
             const thresh = D.settings.lowStockThreshold || 15;
-            const rows: { p: Product; pk: Product['packs'][0] }[] = [];
+            const grouped: { p: Product; packs: Product['packs'] }[] = [];
+            let totalPackCount = 0;
             D.products.forEach(p => {
               if (prodCat !== 'ALL' && p.cat !== prodCat) return;
-              if (prodQ.trim() && !(p.name + ' ' + p.id + ' ' + p.hsn).toLowerCase().includes(prodQ.trim().toLowerCase())) return;
-              p.packs.forEach(pk => {
-                if (prodStock === 'LOW' && !(pk.price > 0 && pk.stock <= thresh)) return;
-                if (prodStock === 'OUT' && !(pk.price > 0 && pk.stock === 0)) return;
-                if (prodStock === 'ENQ' && pk.price > 0) return;
-                rows.push({ p, pk });
+              const skuHaystack = p.packs.map(pk => `${pk.sku} ${pk.size}`).join(' ');
+              if (prodQ.trim() && !`${p.name} ${p.id} ${p.hsn} ${skuHaystack}`.toLowerCase().includes(prodQ.trim().toLowerCase())) return;
+              const matchingPacks = p.packs.filter(pk => {
+                if (prodStock === 'LOW') return pk.price > 0 && pk.stock <= thresh;
+                if (prodStock === 'OUT') return pk.price > 0 && pk.stock === 0;
+                if (prodStock === 'ENQ') return pk.price <= 0;
+                return true;
               });
+              if (matchingPacks.length > 0) {
+                grouped.push({ p, packs: matchingPacks });
+                totalPackCount += matchingPacks.length;
+              }
             });
             return (
               <>
@@ -353,28 +359,69 @@ export default function AdminPage() {
                     <option value="OUT">Out of Stock</option>
                     <option value="ENQ">Enquire-Only (₹0)</option>
                   </select>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--g-mut)', marginLeft: 'auto' }}>
+                    {grouped.length} products · {totalPackCount} varieties
+                  </span>
                   <button className="abtn ghost" onClick={() => downloadExport('inventory')}>⬇ Export Inventory CSV</button>
                 </div>
                 <div className="tbl-wrap">
                   <table className="atbl">
-                    <thead><tr><th>Product</th><th>Status / Tax</th><th>Pack &amp; SKU</th><th>Price (₹)</th><th>Stock</th><th>Actions</th></tr></thead>
+                    <thead>
+                      <tr>
+                        <th style={{ width: '24%' }}>Product</th>
+                        <th style={{ width: '12%' }}>Status / Tax</th>
+                        <th>Varieties · MRP / Selling (₹) · Stock</th>
+                        <th style={{ width: '15%' }}>Product Actions</th>
+                      </tr>
+                    </thead>
                     <tbody>
-                      {rows.map(({ p, pk }) => (
-                        <PackRow
-                          key={pk.sku}
+                      {grouped.map(({ p, packs }) => (
+                        <ProductGroupRow
+                          key={p.id}
                           p={p}
-                          pk={pk}
+                          packs={packs}
                           thresh={thresh}
-                          onSave={async (price, stock) => {
+                          onSavePack={async (pk, mrp, price, stock) => {
                             await api(`/api/admin/products/${encodeURIComponent(p.id)}`, {
-                              method: 'PATCH', body: JSON.stringify({ packs: { [pk.size]: { price, stock } } }),
+                              method: 'PATCH', body: JSON.stringify({ packs: { [pk.size]: { mrp, price, stock } } }),
                             });
                             showToast(`Updated ${p.name} (${pk.size})`);
                             loadAll(undefined, true);
                           }}
+                          onDeletePack={async (pk) => {
+                            const ok = await confirmAction({
+                              title: `Remove ${pk.size} variety?`,
+                              message: `Remove only the "${pk.size}" (${pk.sku}) variety from "${p.name}"? Other varieties will remain untouched.`,
+                              confirmLabel: 'Remove Variety',
+                              cancelLabel: 'Keep Variety',
+                              danger: true,
+                            });
+                            if (!ok) return;
+                            const r = await api(`/api/admin/products/${encodeURIComponent(p.id)}?sku=${encodeURIComponent(pk.sku)}`, { method: 'DELETE' });
+                            const d = await r.json();
+                            if (!r.ok) { showToast(d.error || 'Could not remove variety'); return; }
+                            showToast(`Removed ${pk.size} from ${p.name}`);
+                            loadAll(undefined, true);
+                          }}
                           onEdit={() => setEditProd(p)}
+                          onDelete={async () => {
+                            const ok = await confirmAction({
+                              title: `Delete ${p.name}?`,
+                              message: `Permanently delete "${p.name}" and all ${p.packs.length} pack varieties from the catalog?`,
+                              confirmLabel: 'Delete Product',
+                              cancelLabel: 'Keep Product',
+                              danger: true,
+                            });
+                            if (!ok) return;
+                            await api(`/api/admin/products/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+                            showToast(`Deleted ${p.name}`);
+                            loadAll(undefined, true);
+                          }}
                         />
                       ))}
+                      {grouped.length === 0 && (
+                        <tr><td colSpan={4} style={{ textAlign: 'center', padding: 34, color: 'var(--g-mut)' }}>No products match your filter.</td></tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -600,13 +647,18 @@ export default function AdminPage() {
       )}
       {showAddProduct && (
         <AddProductModal
+          existingProducts={D.products}
           onClose={() => setShowAddProduct(false)}
+          onEditExisting={(existing) => {
+            setShowAddProduct(false);
+            setEditProd(existing);
+          }}
           onSubmit={async payload => {
             const r = await api('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
             const d = await r.json();
             if (!r.ok) throw new Error(d.error || 'Failed');
             setShowAddProduct(false);
-            showToast(`Added ${d.product.name}`);
+            showToast(d.merged ? `Updated varieties inside ${d.product.name}` : `Added ${d.product.name}`);
             loadAll(undefined, true);
           }}
         />
@@ -614,9 +666,43 @@ export default function AdminPage() {
       {editProd && (
         <EditProductModal
           product={editProd}
+          existingProducts={D.products}
           onClose={() => setEditProd(null)}
+          onDeletePack={async (sku, size) => {
+            const ok = await confirmAction({
+              title: `Remove ${size} variety?`,
+              message: `Remove only the "${size}" variety from "${editProd.name}"?`,
+              confirmLabel: 'Remove Variety',
+              cancelLabel: 'Keep Variety',
+              danger: true,
+            });
+            if (!ok) return;
+            const r = await api(`/api/admin/products/${encodeURIComponent(editProd.id)}?sku=${encodeURIComponent(sku)}`, { method: 'DELETE' });
+            const d = await r.json();
+            if (!r.ok) { showToast(d.error || 'Could not remove variety'); return; }
+            if (d.product) setEditProd(d.product);
+            showToast(`Removed ${size} from ${editProd.name}`);
+            loadAll(undefined, true);
+          }}
+          onDelete={async () => {
+            const ok = await confirmAction({
+              title: `Delete ${editProd.name}?`,
+              message: `Permanently delete "${editProd.name}" and all its pack sizes from the catalog?`,
+              confirmLabel: 'Delete Product',
+              cancelLabel: 'Keep Product',
+              danger: true,
+            });
+            if (!ok) return;
+            await api(`/api/admin/products/${encodeURIComponent(editProd.id)}`, { method: 'DELETE' });
+            const deletedName = editProd.name;
+            setEditProd(null);
+            showToast(`Deleted ${deletedName}`);
+            loadAll(undefined, true);
+          }}
           onSubmit={async patch => {
-            await api(`/api/admin/products/${encodeURIComponent(editProd.id)}`, { method: 'PATCH', body: JSON.stringify(patch) });
+            const r = await api(`/api/admin/products/${encodeURIComponent(editProd.id)}`, { method: 'PATCH', body: JSON.stringify(patch) });
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.error || 'Failed to update');
             setEditProd(null);
             showToast(`Updated ${editProd.name}`);
             loadAll(undefined, true);
@@ -633,21 +719,109 @@ export default function AdminPage() {
 
 /* ==================== SUB-COMPONENTS ==================== */
 
-function PackRow({ p, pk, thresh, onSave, onEdit }: { p: Product; pk: Product['packs'][0]; thresh: number; onSave: (pr: number, sk: number) => void; onEdit: () => void }) {
+function PackMiniRow({
+  pk, thresh, canRemove, onSave, onRemove,
+}: {
+  pk: Product['packs'][0];
+  thresh: number;
+  canRemove: boolean;
+  onSave: (mrp: number, pr: number, sk: number) => void;
+  onRemove: () => void;
+}) {
+  const [mrp, setMrp] = useState(pk.mrp ?? pk.price);
   const [price, setPrice] = useState(pk.price);
   const [stock, setStock] = useState(pk.stock);
+  useEffect(() => { setMrp(pk.mrp ?? pk.price); setPrice(pk.price); setStock(pk.stock); }, [pk.mrp, pk.price, pk.stock]);
   const stClass = pk.price === 0 ? 'gray' : (stock === 0 ? 'red' : (stock <= thresh ? 'amber' : 'green'));
   return (
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: 'minmax(115px, 1.1fr) auto auto auto',
+      gap: 8,
+      alignItems: 'center',
+      padding: '5px 8px',
+      borderRadius: 8,
+      background: '#f8faf8',
+      border: '1px solid #e6ebe3',
+    }}>
+      <div style={{ minWidth: 0 }}>
+        <b style={{ fontSize: 13 }}>{pk.size}</b>
+        <div style={{ fontSize: 10.5, color: 'var(--g-mut)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pk.sku}</div>
+      </div>
+      <div style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4 }}>
+        <input className="inline-num" type="number" min={0} title="MRP (₹)" value={mrp} onChange={e => setMrp(Number(e.target.value))} style={{ width: 62 }} />
+        <span style={{ color: 'var(--g-mut)', fontSize: 12 }}>/</span>
+        <input className="inline-num" type="number" min={0} title="Selling Price (₹)" value={price} onChange={e => setPrice(Number(e.target.value))} style={{ width: 62 }} />
+      </div>
+      <div style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 5 }}>
+        <input className="inline-num" type="number" min={0} title="Stock" value={stock} onChange={e => setStock(Number(e.target.value))} style={{ width: 58 }} />
+        <span className={`pill ${stClass}`}>{pk.price === 0 ? 'Enq' : stock === 0 ? 'Out' : stock <= thresh ? 'Low' : 'OK'}</span>
+      </div>
+      <div style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end' }}>
+        <button className="abtn sm" onClick={() => onSave(mrp, price, stock)}>Save</button>
+        {canRemove && (
+          <button
+            className="abtn sm ghost"
+            onClick={onRemove}
+            title={`Remove ${pk.size} variety only`}
+            style={{ padding: '4px 7px', color: '#b91c1c', borderColor: '#fecaca' }}
+          >
+            ✕
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProductGroupRow({
+  p, packs, thresh, onSavePack, onDeletePack, onEdit, onDelete,
+}: {
+  p: Product;
+  packs: Product['packs'];
+  thresh: number;
+  onSavePack: (pk: Product['packs'][0], mrp: number, pr: number, sk: number) => void;
+  onDeletePack: (pk: Product['packs'][0]) => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
     <tr>
-      <td><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><img className="thumb" src={`/assets/img/${p.img}`} alt="" /><div><b>{p.name}</b><br /><small style={{ color: 'var(--g-mut)' }}>{CAT_LABELS[p.cat] || p.cat}</small></div></div></td>
-      <td><span className={`pill ${p.active ? 'green' : 'red'}`}>{p.active ? 'Live' : 'Hidden'}</span><br /><small>HSN {p.hsn} · {p.gstRate}%</small></td>
-      <td><b>{pk.size}</b><br /><small style={{ color: 'var(--g-mut)' }}>{pk.sku}</small></td>
-      <td><input className="inline-num" type="number" min={0} value={price} onChange={e => setPrice(Number(e.target.value))} /></td>
-      <td><input className="inline-num" type="number" min={0} value={stock} onChange={e => setStock(Number(e.target.value))} /> <span className={`pill ${stClass}`}>{pk.price === 0 ? 'Enq' : stock === 0 ? 'Out' : stock <= thresh ? 'Low' : 'OK'}</span></td>
-      <td style={{ whiteSpace: 'nowrap' }}>
-        <button className="abtn sm" onClick={() => onSave(price, stock)}>Save</button>{' '}
-        <button className="abtn sm ghost" onClick={() => { setStock(stock + 25); onSave(price, stock + 25); }}>+25</button>{' '}
-        <button className="abtn sm ghost" onClick={onEdit}>Edit</button>
+      <td style={{ verticalAlign: 'top' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <img className="thumb" src={`/assets/img/${p.img}`} alt="" />
+          <div>
+            <b>{p.name}</b>
+            <div style={{ fontSize: 12, color: 'var(--g-mut)' }}>{CAT_LABELS[p.cat] || p.cat}</div>
+            <span className="pill blue" style={{ marginTop: 4, display: 'inline-block', fontSize: 11 }}>
+              {p.packs.length} {p.packs.length === 1 ? 'variety' : 'varieties'}
+            </span>
+          </div>
+        </div>
+      </td>
+      <td style={{ verticalAlign: 'top' }}>
+        <span className={`pill ${p.active ? 'green' : 'red'}`}>{p.active ? 'Live' : 'Hidden'}</span>
+        <div style={{ fontSize: 12, color: 'var(--g-mut)', marginTop: 4 }}>HSN {p.hsn} · {p.gstRate}%</div>
+      </td>
+      <td style={{ verticalAlign: 'top' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {packs.map(pk => (
+            <PackMiniRow
+              key={pk.sku}
+              pk={pk}
+              thresh={thresh}
+              canRemove={p.packs.length > 1}
+              onSave={(mrp, price, stock) => onSavePack(pk, mrp, price, stock)}
+              onRemove={() => onDeletePack(pk)}
+            />
+          ))}
+        </div>
+      </td>
+      <td style={{ verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <button className="abtn sm ghost" onClick={onEdit} style={{ justifyContent: 'center' }}>✏️ Edit / + Variety</button>
+          <button className="abtn sm danger" onClick={onDelete} title={`Delete ${p.name}`} style={{ justifyContent: 'center' }}>🗑 Delete Product</button>
+        </div>
       </td>
     </tr>
   );
@@ -870,52 +1044,328 @@ function PhoneOrderModal({ products, onClose, onSubmit }: { products: Product[];
   );
 }
 
-function AddProductModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (p: Record<string, unknown>) => Promise<void> }) {
-  const [name, setName] = useState(''); const [cat, setCat] = useState('bio-fertilizer'); const [size, setSize] = useState('1 L');
-  const [price, setPrice] = useState(550); const [stock, setStock] = useState(100); const [hsn, setHsn] = useState('31010099');
-  const [gstRate, setGstRate] = useState(5); const [desc, setDesc] = useState(''); const [imgData, setImgData] = useState('');
+function normProdKey(s: string) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+const PACK_SIZE_PRESETS = [
+  '250 ml', '500 ml', '1 L', '5 L',
+  '100 g', '200 g', '1 kg', '4 kg', '5 kg', '10 kg', '25 kg', '50 kg', '1 kit',
+];
+
+const LIQUID_QUICK_PACKS = ['250 ml', '500 ml', '1 L', '5 L'];
+const SOLID_QUICK_PACKS = ['1 kg', '5 kg', '25 kg'];
+
+const DEFAULT_PACK_PRICES: Record<string, { mrp: number; price: number }> = {
+  '250 ml': { mrp: 450, price: 300 },
+  '500 ml': { mrp: 650, price: 550 },
+  '1 L': { mrp: 850, price: 750 },
+  '5 L': { mrp: 3800, price: 3200 },
+  '1 kg': { mrp: 600, price: 500 },
+  '5 kg': { mrp: 700, price: 400 },
+  '25 kg': { mrp: 8750, price: 7500 },
+};
+
+function AddProductModal({ existingProducts, onClose, onEditExisting, onSubmit }: { existingProducts: Product[]; onClose: () => void; onEditExisting: (p: Product) => void; onSubmit: (p: Record<string, unknown>) => Promise<void> }) {
+  const [name, setName] = useState('');
+  const [cat, setCat] = useState('bio-fertilizer');
+  const [packs, setPacks] = useState<{ size: string; custom?: boolean; mrp: number; price: number; stock: number }[]>([
+    { size: '250 ml', mrp: 450, price: 300, stock: 100 },
+    { size: '500 ml', mrp: 650, price: 550, stock: 100 },
+    { size: '1 L', mrp: 850, price: 750, stock: 100 },
+  ]);
+  const [hsn, setHsn] = useState('31010099');
+  const [gstRate, setGstRate] = useState(5);
+  const [desc, setDesc] = useState('');
+  const [imgData, setImgData] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [err, setErr] = useState('');
+
+  const trimmedNorm = normProdKey(name);
+  const duplicateMatch = trimmedNorm
+    ? existingProducts.find(p => normProdKey(p.name) === trimmedNorm || p.id === name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''))
+    : undefined;
+
+  const hasPackSize = (sz: string) => packs.some(p => p.size.toLowerCase() === sz.toLowerCase());
+  const toggleQuickPack = (sz: string) => {
+    if (hasPackSize(sz)) {
+      if (packs.length > 1) setPacks(prev => prev.filter(p => p.size.toLowerCase() !== sz.toLowerCase()));
+    } else {
+      const def = DEFAULT_PACK_PRICES[sz] || { mrp: 0, price: 0 };
+      setPacks(prev => [...prev, { size: sz, mrp: def.mrp, price: def.price, stock: 100 }]);
+    }
+  };
+
   return (
     <div className="backdrop open" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-box">
+      <div className="modal-box" style={{ maxWidth: 700 }}>
         <div className="modal-head"><h2>+ Add New Product</h2><button className="abtn sm ghost" onClick={onClose}>✕</button></div>
-        <form onSubmit={e => { e.preventDefault(); onSubmit({ name, cat, hsn, gstRate, desc, imageDataUrl: imgData, packs: [{ size, price, stock }] }); }}>
+        <form onSubmit={async e => {
+          e.preventDefault();
+          if (submitting) return;
+          setErr('');
+          setSubmitting(true);
+          try {
+            const cleanPacks = packs.map(({ size, mrp, price, stock }) => ({ size: size.trim(), mrp, price, stock })).filter(x => x.size);
+            await onSubmit({
+              name: name.trim(),
+              cat,
+              hsn,
+              gstRate,
+              desc,
+              imageDataUrl: imgData,
+              packs: cleanPacks,
+              mergeIfExists: Boolean(duplicateMatch),
+            });
+          } catch (ex) {
+            setErr(ex instanceof Error ? ex.message : 'Failed to add product');
+            setSubmitting(false);
+          }
+        }}>
           <div className="form-grid">
-            <div className="field"><label>Name *</label><input value={name} onChange={e => setName(e.target.value)} required /></div>
+            <div className="field"><label>Product Name *</label><input value={name} onChange={e => { setName(e.target.value); setErr(''); }} placeholder="Enter product name…" required /></div>
             <div className="field"><label>Category</label><select value={cat} onChange={e => setCat(e.target.value)}>{Object.entries(CAT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-            <div className="field"><label>Pack Size *</label><input value={size} onChange={e => setSize(e.target.value)} required /></div>
-            <div className="field"><label>Price (₹) *</label><input type="number" value={price} onChange={e => setPrice(Number(e.target.value))} required /></div>
-            <div className="field"><label>Opening Stock</label><input type="number" value={stock} onChange={e => setStock(Number(e.target.value))} /></div>
             <div className="field"><label>HSN / GST %</label><div style={{ display: 'flex', gap: 6 }}><input value={hsn} onChange={e => setHsn(e.target.value)} /><input type="number" value={gstRate} onChange={e => setGstRate(Number(e.target.value))} style={{ width: 70 }} /></div></div>
+            <div className="field"><label>Product Image</label><input type="file" accept="image/*" onChange={e => { const fl = e.target.files?.[0]; if (!fl) return; const r = new FileReader(); r.onload = () => setImgData(String(r.result || '')); r.readAsDataURL(fl); }} /></div>
           </div>
-          <div className="field"><label>Photo (optional)</label><input type="file" accept="image/*" onChange={e => { const fl = e.target.files?.[0]; if (!fl) return; const r = new FileReader(); r.onload = () => setImgData(String(r.result || '')); r.readAsDataURL(fl); }} /></div>
+
+          {duplicateMatch && (
+            <div style={{ background: '#ecfdf5', border: '1px solid #6ee7b7', color: '#065f46', padding: '10px 12px', borderRadius: 10, marginBottom: 12, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <span>
+                <b>Existing product matched:</b> &ldquo;{duplicateMatch.name}&rdquo; (Current varieties: {duplicateMatch.packs.map(p => p.size).join(', ')}). Submitting will <b>add/update these varieties inside the same product</b> without creating a duplicate.
+              </span>
+              <button type="button" className="abtn sm ghost" onClick={() => onEditExisting(duplicateMatch)}>Open Full Edit →</button>
+            </div>
+          )}
+
+          {imgData && (
+            <div style={{ marginBottom: 10 }}>
+              <img src={imgData} alt="Preview" style={{ height: 76, borderRadius: 8, border: '1px solid #e2e8f0', objectFit: 'contain', background: '#fff', padding: 4 }} />
+            </div>
+          )}
+
+          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12, marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+              <label style={{ fontWeight: 700, fontSize: 13 }}>Pack Sizes &amp; Prices *</label>
+              <button type="button" className="abtn sm ghost" onClick={() => setPacks(prev => [...prev, { size: '5 L', mrp: 3800, price: 3200, stock: 100 }])}>+ Add Row</button>
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10, alignItems: 'center' }}>
+              <small style={{ color: 'var(--g-mut)', fontWeight: 700 }}>Quick Select:</small>
+              {[...LIQUID_QUICK_PACKS, ...SOLID_QUICK_PACKS].map(sz => {
+                const activeSz = hasPackSize(sz);
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    className={`abtn sm ${activeSz ? '' : 'ghost'}`}
+                    style={{ padding: '4px 10px', fontSize: 12 }}
+                    onClick={() => toggleQuickPack(sz)}
+                  >
+                    {activeSz ? '✓ ' : '+ '}{sz}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr 1fr 0.85fr 32px', gap: 6, marginBottom: 4, fontSize: 11.5, fontWeight: 700, color: 'var(--g-mut)' }}>
+              <span>Pack Size</span><span>MRP (₹)</span><span>Selling (₹)</span><span>Stock</span><span />
+            </div>
+            {packs.map((pk, idx) => {
+              const isPreset = !pk.custom && PACK_SIZE_PRESETS.includes(pk.size);
+              return (
+                <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr 1fr 0.85fr 32px', gap: 6, marginBottom: 6, alignItems: 'center' }}>
+                  {isPreset ? (
+                    <select
+                      value={pk.size}
+                      style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7, background: '#fff' }}
+                      onChange={e => {
+                        if (e.target.value === '__custom__') {
+                          setPacks(prev => prev.map((x, i) => i === idx ? { ...x, size: '', custom: true } : x));
+                        } else {
+                          const sz = e.target.value;
+                          const def = DEFAULT_PACK_PRICES[sz];
+                          setPacks(prev => prev.map((x, i) => i === idx ? { ...x, size: sz, custom: false, ...(def && x.price === 0 ? def : {}) } : x));
+                        }
+                      }}
+                    >
+                      {PACK_SIZE_PRESETS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                      <option value="__custom__">Custom size…</option>
+                    </select>
+                  ) : (
+                    <input
+                      placeholder="Custom size…"
+                      style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }}
+                      value={pk.size}
+                      onChange={e => setPacks(prev => prev.map((x, i) => i === idx ? { ...x, size: e.target.value } : x))}
+                      required
+                    />
+                  )}
+                  <input type="number" min={0} placeholder="MRP ₹" style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }} value={pk.mrp} onChange={e => setPacks(prev => prev.map((x, i) => i === idx ? { ...x, mrp: Number(e.target.value) } : x))} required />
+                  <input type="number" min={0} placeholder="Selling ₹" style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }} value={pk.price} onChange={e => setPacks(prev => prev.map((x, i) => i === idx ? { ...x, price: Number(e.target.value) } : x))} required />
+                  <input type="number" min={0} placeholder="Stock" style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }} value={pk.stock} onChange={e => setPacks(prev => prev.map((x, i) => i === idx ? { ...x, stock: Number(e.target.value) } : x))} />
+                  {packs.length > 1 ? <button type="button" className="abtn sm danger" style={{ padding: '6px 0', justifyContent: 'center' }} onClick={() => setPacks(prev => prev.filter((_, i) => i !== idx))}>✕</button> : <span />}
+                </div>
+              );
+            })}
+          </div>
+
           <div className="field"><label>Description</label><textarea rows={2} value={desc} onChange={e => setDesc(e.target.value)} /></div>
-          <button className="abtn clay" type="submit" style={{ width: '100%', justifyContent: 'center' }}>Publish to PostgreSQL</button>
+          {err && <p style={{ color: '#b91c1c', fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{err}</p>}
+          <button className="abtn clay" type="submit" disabled={submitting} style={{ width: '100%', justifyContent: 'center', opacity: submitting ? 0.55 : 1 }}>
+            {submitting ? 'Saving…' : duplicateMatch ? `Update Varieties in "${duplicateMatch.name}"` : 'Publish New Product'}
+          </button>
         </form>
       </div>
     </div>
   );
 }
 
-function EditProductModal({ product, onClose, onSubmit }: { product: Product; onClose: () => void; onSubmit: (p: Record<string, unknown>) => Promise<void> }) {
-  const [name, setName] = useState(product.name); const [badge, setBadge] = useState(product.badge);
-  const [hsn, setHsn] = useState(product.hsn); const [gstRate, setGstRate] = useState(product.gstRate);
-  const [desc, setDesc] = useState(product.desc); const [active, setActive] = useState(product.active);
+function EditProductModal({ product, existingProducts, onClose, onDeletePack, onDelete, onSubmit }: { product: Product; existingProducts: Product[]; onClose: () => void; onDeletePack: (sku: string, size: string) => Promise<void>; onDelete: () => Promise<void>; onSubmit: (p: Record<string, unknown>) => Promise<void> }) {
+  const [name, setName] = useState(product.name);
+  const [badge, setBadge] = useState(product.badge);
+  const [hsn, setHsn] = useState(product.hsn);
+  const [gstRate, setGstRate] = useState(product.gstRate);
+  const [desc, setDesc] = useState(product.desc);
+  const [active, setActive] = useState(product.active);
+  const [imgData, setImgData] = useState('');
+  const [newSizeChoice, setNewSizeChoice] = useState('');
+  const [newCustomSize, setNewCustomSize] = useState('');
+  const [newMrp, setNewMrp] = useState(0);
+  const [newPrice, setNewPrice] = useState(0);
+  const [newStock, setNewStock] = useState(100);
+  const [err, setErr] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const dupName = existingProducts.find(p => p.id !== product.id && normProdKey(p.name) === normProdKey(name));
+  const existingSizesLower = new Set(product.packs.map(pk => pk.size.toLowerCase().trim()));
+  const effectiveNewSize = newSizeChoice === '__custom__' ? newCustomSize.trim() : newSizeChoice.trim();
+
+  const pickNewPackPreset = (sz: string) => {
+    setNewSizeChoice(sz);
+    const def = DEFAULT_PACK_PRICES[sz];
+    if (def) { setNewMrp(def.mrp); setNewPrice(def.price); }
+  };
+
   return (
     <div className="backdrop open" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-box">
+      <div className="modal-box" style={{ maxWidth: 680 }}>
         <div className="modal-head"><h2>Edit {product.name}</h2><button className="abtn sm ghost" onClick={onClose}>✕</button></div>
-        <form onSubmit={e => { e.preventDefault(); onSubmit({ name, badge, hsn, gstRate, desc, active }); }}>
+        <form onSubmit={async e => {
+          e.preventDefault();
+          if (saving || dupName) return;
+          setErr('');
+          setSaving(true);
+          try {
+            const payload: Record<string, unknown> = { name, badge, hsn, gstRate, desc, active };
+            if (imgData) payload.imageDataUrl = imgData;
+            if (effectiveNewSize) payload.addPacks = [{ size: effectiveNewSize, mrp: newMrp, price: newPrice, stock: newStock }];
+            await onSubmit(payload);
+          } catch (ex) {
+            setErr(ex instanceof Error ? ex.message : 'Failed to update');
+            setSaving(false);
+          }
+        }}>
           <div className="form-grid">
             <div className="field"><label>Name</label><input value={name} onChange={e => setName(e.target.value)} required /></div>
             <div className="field"><label>Badge</label><input value={badge} onChange={e => setBadge(e.target.value)} /></div>
             <div className="field"><label>HSN</label><input value={hsn} onChange={e => setHsn(e.target.value)} /></div>
             <div className="field"><label>GST %</label><input type="number" value={gstRate} onChange={e => setGstRate(Number(e.target.value))} /></div>
           </div>
+
+          {dupName && (
+            <p style={{ color: '#b91c1c', fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
+              Duplicate name: &ldquo;{dupName.name}&rdquo; already exists.
+            </p>
+          )}
+
+          <div className="field" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
+            <img src={imgData || `/assets/img/${product.img}`} alt={product.name} style={{ height: 74, width: 74, objectFit: 'contain', borderRadius: 10, border: '1px solid #e2e8f0', background: '#fff', padding: 4 }} />
+            <div style={{ flex: 1 }}>
+              <label style={{ display: 'block', marginBottom: 4 }}>Replace Product Image (optional)</label>
+              <input type="file" accept="image/*" onChange={e => { const fl = e.target.files?.[0]; if (!fl) return; const r = new FileReader(); r.onload = () => setImgData(String(r.result || '')); r.readAsDataURL(fl); }} />
+            </div>
+          </div>
+
+          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12, marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+              <label style={{ fontWeight: 700, fontSize: 12.5 }}>Current Varieties ({product.packs.length})</label>
+              <small style={{ color: 'var(--g-mut)' }}>All varieties belong to this single product</small>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+              {product.packs.map(pk => (
+                <span key={pk.sku} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid #d5d9cf', borderRadius: 8, padding: '4px 9px', fontSize: 12 }}>
+                  <b>{pk.size}</b>
+                  <span style={{ color: 'var(--g-mut)' }}>₹{pk.price}{pk.mrp ? ` (MRP ₹${pk.mrp})` : ''} · {pk.stock} stk</span>
+                  {product.packs.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => onDeletePack(pk.sku, pk.size)}
+                      title={`Remove ${pk.size} variety`}
+                      style={{ border: 'none', background: 'transparent', color: '#b91c1c', cursor: 'pointer', fontWeight: 700, padding: '0 2px', lineHeight: 1 }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 6, paddingTop: 8, borderTop: '1px dashed #cbd5e1' }}>
+              <label style={{ fontWeight: 700, fontSize: 12.5 }}>+ Add New Pack Variety (250 ml / 500 ml / 1 L / 5 L / kg)</label>
+            </div>
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 8 }}>
+              {LIQUID_QUICK_PACKS.concat(SOLID_QUICK_PACKS).filter(sz => !existingSizesLower.has(sz.toLowerCase())).map(sz => (
+                <button
+                  key={sz}
+                  type="button"
+                  className={`abtn sm ${newSizeChoice === sz ? '' : 'ghost'}`}
+                  style={{ padding: '3px 9px', fontSize: 11.5 }}
+                  onClick={() => pickNewPackPreset(sz)}
+                >
+                  + {sz}
+                </button>
+              ))}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr 0.85fr', gap: 6 }}>
+              <select
+                value={newSizeChoice}
+                style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7, background: '#fff' }}
+                onChange={e => {
+                  const v = e.target.value;
+                  setNewSizeChoice(v);
+                  if (v && v !== '__custom__' && DEFAULT_PACK_PRICES[v]) {
+                    setNewMrp(DEFAULT_PACK_PRICES[v].mrp);
+                    setNewPrice(DEFAULT_PACK_PRICES[v].price);
+                  }
+                }}
+              >
+                <option value="">— Select Pack Size —</option>
+                {PACK_SIZE_PRESETS.filter(sz => !existingSizesLower.has(sz.toLowerCase())).map(sz => (
+                  <option key={sz} value={sz}>{sz}</option>
+                ))}
+                <option value="__custom__">Custom size…</option>
+              </select>
+              <input type="number" min={0} placeholder="MRP ₹" style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }} value={newMrp || ''} onChange={e => setNewMrp(Number(e.target.value))} />
+              <input type="number" min={0} placeholder="Selling ₹" style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }} value={newPrice || ''} onChange={e => setNewPrice(Number(e.target.value))} />
+              <input type="number" min={0} placeholder="Stock" style={{ width: '100%', minWidth: 0, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }} value={newStock} onChange={e => setNewStock(Number(e.target.value))} />
+            </div>
+            {newSizeChoice === '__custom__' && (
+              <input
+                placeholder="Type custom pack size (e.g. 500 g, 2 L)"
+                style={{ width: '100%', marginTop: 6, padding: '7px 8px', border: '1px solid #d5d9cf', borderRadius: 7 }}
+                value={newCustomSize}
+                onChange={e => setNewCustomSize(e.target.value)}
+              />
+            )}
+          </div>
+
           <div className="field"><label>Description</label><textarea rows={3} value={desc} onChange={e => setDesc(e.target.value)} /></div>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 600, marginBottom: 14 }}>
             <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Visible on Live Storefront
           </label>
-          <button className="abtn" type="submit">Save Product</button>
+          {err && <p style={{ color: '#b91c1c', fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{err}</p>}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button className="abtn" type="submit" disabled={saving || Boolean(dupName)}>{saving ? 'Saving…' : 'Save Product'}</button>
+            <button type="button" className="abtn danger" onClick={onDelete}>🗑 Delete Product</button>
+          </div>
         </form>
       </div>
     </div>

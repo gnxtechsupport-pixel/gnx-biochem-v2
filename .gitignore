@@ -19,6 +19,7 @@ logs/
 *.log
 web.config
 GNX_Website_v18_4 (1)/
+GNX Product images-*/
 
 # OS / IDE
 .vscode/

@@ -104,8 +104,8 @@ export default function TeamPage() {
                 <p>{t('tm_sk_p')}</p>
               </div>
               <div className="tm">
-                <div className="av">AC</div>
-                <h4>Arvind Chormolle</h4>
+                <div className="av">AB</div>
+                <h4>Aravind B</h4>
                 <div className="role">{t('tm_ac_r')}</div>
                 <p>{t('tm_ac_p')}</p>
               </div>

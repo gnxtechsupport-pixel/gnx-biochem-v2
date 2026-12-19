@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { FarmerReview, PincodeInfo, Product } from '@/types';
 import { useStore } from '@/context/StoreContext';
-import { AMAZON_ASINS, catName, cropName, formName, formatINR, GNX_PHONE, GNX_PHONE_DISPLAY, gnxWaProductUrl, productBullets, productDesc, productName, productUsage, translateDoseCell, translateDoseRow } from '@/lib/i18n';
+import { catName, cropName, formName, formatINR, GNX_PHONE, GNX_PHONE_DISPLAY, gnxWaProductUrl, productBullets, productDesc, productName, productUsage, translateDoseCell, translateDoseRow } from '@/lib/i18n';
 import { ProductCard } from './ProductCard';
 
 function calcRecommended(p: Product, acres: number) {
@@ -191,28 +191,7 @@ export function ProductClient({ product, related }: { product: Product; related:
               </div>
             )}
 
-            <div className="market" style={{ marginTop: 14 }}>
-              <a
-                href={
-                  AMAZON_ASINS[product.id]
-                    ? `https://www.amazon.in/dp/${AMAZON_ASINS[product.id]}`
-                    : `https://www.amazon.in/s?k=${encodeURIComponent('GNX Biochem ' + product.name)}`
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('buy_on_amazon')} <span className="arr ext" />
-              </a>
-              <a
-                href={`https://www.flipkart.com/search?q=${encodeURIComponent('GNX Biochem ' + product.name)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('buy_on_flipkart')} <span className="arr ext" />
-              </a>
-            </div>
-
-            <div className="pdp-helpline">
+            <div className="pdp-helpline" style={{ marginTop: 14 }}>
               <a href={`tel:+${GNX_PHONE}`}>{t('call_to_order')} {GNX_PHONE_DISPLAY}</a>
               <a href={gnxWaProductUrl(product.name)} target="_blank" rel="noopener noreferrer">{t('wa_chat')}</a>
             </div>

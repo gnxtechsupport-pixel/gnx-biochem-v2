@@ -353,61 +353,192 @@ async function createAndInitClient(): Promise<PgClientLike> {
       `UPDATE products SET img = 'kit_fruit_booster.jpg' WHERE id = 'kit_fruit_booster' AND img = 'kit_tom_rep.jpg'`
     );
     await client.query(
+      `UPDATE products SET img = 'bio_sanjivani.jpg' WHERE id = 'bio_sanjivani' AND img = 'org_manure.jpg'`
+    );
+    await client.query(
       `UPDATE product_packs SET price = 750 WHERE product_id = 'novel' AND size = '500 ml' AND price = 751`
     );
 
-    // One-time December 2026 official price list migration (runs once per DB so future Admin edits are preserved)
-    const { rows: migRows } = await client.query<{ id: number }>(
-      `SELECT id FROM store_settings WHERE id = 20261217`
+    // One-time December 19, 2026 Official Online Price List & Catalog Sync Migration
+    // Stored safely inside store_settings (id = 1) JSON data so CHECK (id = 1) is respected!
+    const { rows: curSetRows } = await client.query<{ data: Record<string, unknown> | string }>(
+      `SELECT data FROM store_settings WHERE id = 1`
     );
-    if (!migRows.length) {
-      const priceUpdates: [string, string, number, number][] = [
-        ['novel', '500 ml', 600, 650],
-        ['novel', '1 L', 1000, 1200],
-        ['bf_azotobacter', '500 ml', 550, 650],
-        ['bf_azotobacter', '1 L', 750, 850],
-        ['bf_acetobacter', '500 ml', 550, 650],
-        ['bf_acetobacter', '1 L', 750, 850],
-        ['bf_azospirillum', '500 ml', 550, 650],
-        ['bf_azospirillum', '1 L', 750, 850],
-        ['bf_rhizobium', '500 ml', 550, 650],
-        ['bf_rhizobium', '1 L', 750, 850],
-        ['bf_psb', '500 ml', 550, 650],
-        ['bf_psb', '1 L', 750, 850],
-        ['bf_consortia', '500 ml', 550, 650],
-        ['bf_consortia', '1 L', 750, 850],
-        ['bf_carrier_consortia', '500 ml', 550, 650],
-        ['bf_carrier_consortia', '1 L', 750, 850],
-        ['bf_ferm_liquid', '500 ml', 550, 650],
-        ['bf_ferm_liquid', '1 L', 750, 850],
-        ['bf_psfb', '500 ml', 550, 650],
-        ['bf_psfb', '1 L', 750, 850],
-        ['bf_kmb', '500 ml', 550, 650],
-        ['bf_kmb', '1 L', 750, 850],
-        ['bf_zsb', '500 ml', 550, 650],
-        ['bf_zsb', '1 L', 750, 850],
-        ['mycognx', '1 kg', 400, 500],
-        ['mycognx', '4 kg', 2300, 2500],
-        ['gold', '100 g', 400, 500],
-        ['gold', '200 g', 800, 1000],
-        ['kit_turm_veg', '1 kit', 1400, 1600],
-        ['kit_turm_rep', '1 kit', 1300, 1500],
-        ['kit_cane_veg', '1 kit', 1400, 1600],
-        ['kit_cane_rep', '1 kit', 1300, 1500],
-        ['kit_tom_rep', '1 kit', 1400, 1600],
-        ['kit_tom_veg', '1 kit', 1300, 1500],
-        ['kit_veg_rep', '1 kit', 1400, 1600],
-        ['kit_veg_veg', '1 kit', 1300, 1500],
-      ];
-      for (const [pid, sz, sellPrice, mrp] of priceUpdates) {
-        await client.query(
-          `UPDATE product_packs SET price = $1, mrp = $2 WHERE product_id = $3 AND size = $4`,
-          [sellPrice, mrp, pid, sz]
-        );
-      }
+    const curSetObj = parseJson<Record<string, unknown>>(curSetRows[0]?.data, {});
+    const appliedMigs = (curSetObj.appliedMigrations && typeof curSetObj.appliedMigrations === 'object')
+      ? (curSetObj.appliedMigrations as Record<string, string>)
+      : {};
+
+    if (!appliedMigs['price_list_2026_12_19_v2']) {
+      // 1. Clean UTF-8 subscript formulas on sulphate names & fix dedicated product images
+      await client.query(`UPDATE products SET name = 'Magnesium Sulphate (MgSO₄)' WHERE id = 'mic_mag'`);
+      await client.query(`UPDATE products SET name = 'Ferrous Sulphate (FeSO₄)' WHERE id = 'mic_fer'`);
+      await client.query(`UPDATE products SET name = 'Copper Sulphate (CuSO₄)' WHERE id = 'mic_cu'`);
+      await client.query(`UPDATE products SET img = 'bio_sanjivani.jpg' WHERE id = 'bio_sanjivani'`);
+      await client.query(`UPDATE products SET img = 'ws_ureaphos.jpg' WHERE id = 'ws_174400'`);
+
+      // 2. Ensure Vermi Compost (org_vermi) exists with its studio bag image
       await client.query(
-        `INSERT INTO store_settings (id, data) VALUES (20261217, $1::jsonb) ON CONFLICT (id) DO NOTHING`,
-        [JSON.stringify({ migration: 'price_list_2026_12_17', appliedAt: new Date().toISOString() })]
+        `INSERT INTO products (
+          id, name, cat, img, crops, season, badge, rating, base_reviews, enquire,
+          description, dose, bullets, hsn, gst_rate, acre_dose, form_key, name_i18n, desc_i18n, active, sort_order
+        ) VALUES (
+          'org_vermi', 'GNX Vermi Compost', 'organic', 'org_vermi.jpg',
+          '["All crops","Vegetables","Fruits","Sugarcane","Turmeric"]'::jsonb,
+          '["Kharif","Rabi","Summer"]'::jsonb, '100% Organic', 4.8, 34, FALSE,
+          '100% pure earthworm-processed organic manure rich in humic acid, beneficial soil microbes, and slow-release plant nutrients that boost soil porosity and water retention.',
+          '[["All crops","50–100 kg / acre or 1–2 kg / plant","Mix into topsoil near root zone"]]'::jsonb,
+          '["100% pure earthworm-digested organic compost","Improves soil aeration, humus & moisture holding","Zero chemical residue — safe for kitchen gardens & farms"]'::jsonb,
+          '31010010', 5, '{"qtyPerAcre":50,"unit":"kg","label":"50–100 kg / acre (basal soil application)"}'::jsonb,
+          'powder', '[]'::jsonb, '{}'::jsonb, TRUE, 49
+        ) ON CONFLICT (id) DO UPDATE SET img = 'org_vermi.jpg', enquire = FALSE, active = TRUE`
+      );
+
+      // 3. Full Excel-verified pack matrix (Product ID -> ordered packs [size, mrp, sellingPrice])
+      const excelPackCatalog: Record<string, [string, number, number][]> = {
+        // Bio-Stimulant Novel
+        novel: [['250 ml', 450, 300], ['500 ml', 650, 600], ['1 L', 1200, 1000]],
+        // 11 Liquid Bio Fertilizers (250 ml / 500 ml / 1 L)
+        bf_azospirillum: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_rhizobium: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_azotobacter: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_acetobacter: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_psb: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_consortia: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_carrier_consortia: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_ferm_liquid: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_psfb: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_kmb: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        bf_zsb: [['250 ml', 450, 300], ['500 ml', 650, 550], ['1 L', 850, 750]],
+        // Mycorrhizal Biofertilizers
+        mycognx: [['1 kg', 550, 450], ['4 kg', 2200, 1800]],
+        gold: [['100 g', 500, 400], ['200 g', 1000, 800]],
+        // 8 Crop Bio Fertilizer Kits
+        kit_turm_veg: [['1 kit', 1600, 1500]],
+        kit_turm_rep: [['1 kit', 1500, 1400]],
+        kit_cane_veg: [['1 kit', 1600, 1500]],
+        kit_cane_rep: [['1 kit', 1500, 1400]],
+        kit_tom_rep: [['1 kit', 1600, 1500]],
+        kit_tom_veg: [['1 kit', 1500, 1400]],
+        kit_veg_rep: [['1 kit', 1600, 1500]],
+        kit_veg_veg: [['1 kit', 1500, 1400]],
+        // 9 Organic Fertilizers (1 kg & 5 kg online retail packs)
+        org_xceltrio: [['1 kg', 400, 280], ['5 kg', 700, 400]],
+        org_city: [['1 kg', 400, 280], ['5 kg', 700, 400]],
+        org_ferm: [['1 kg', 400, 280], ['5 kg', 700, 400]],
+        org_manure: [['1 kg', 400, 280], ['5 kg', 700, 400]],
+        org_maize: [['1 kg', 400, 280], ['5 kg', 700, 400]],
+        org_cane: [['1 kg', 400, 280], ['5 kg', 700, 400]],
+        org_prom: [['1 kg', 350, 260], ['5 kg', 1500, 600]],
+        org_pdm: [['1 kg', 350, 260], ['5 kg', 1500, 600]],
+        org_vermi: [['1 kg', 350, 250], ['5 kg', 800, 500]],
+        // 10 Water Soluble Fertilizers & Magnesium Sulphate (1 kg & 25 kg)
+        ws_zincchel: [['1 kg', 650, 550], ['25 kg', 16250, 13750]],
+        ws_191919: [['1 kg', 600, 500], ['25 kg', 8750, 7500]],
+        ws_126100: [['1 kg', 850, 500], ['25 kg', 8750, 7500]],
+        ws_005234: [['1 kg', 660, 500], ['25 kg', 11250, 10000]],
+        ws_130045: [['1 kg', 600, 500], ['25 kg', 8750, 7500]],
+        ws_134013: [['1 kg', 700, 400], ['25 kg', 8750, 7500]],
+        ws_000050: [['1 kg', 750, 650], ['25 kg', 10000, 8500]],
+        ws_calnit: [['1 kg', 400, 300], ['25 kg', 8750, 6000]],
+        ws_174400: [['1 kg', 600, 350], ['25 kg', 8750, 6500]],
+        mic_mag: [['1 kg', 400, 250], ['25 kg', 8750, 6500]],
+      };
+
+      for (const [pid, packs] of Object.entries(excelPackCatalog)) {
+        const { rows: existingPacks } = await client.query<{ sku: string; size: string; stock: number }>(
+          `SELECT sku, size, stock FROM product_packs WHERE product_id = $1`,
+          [pid]
+        );
+        const bySize = new Map(existingPacks.map(r => [r.size.toLowerCase().trim(), r]));
+        const keepSizes = new Set(packs.map(([sz]) => sz.toLowerCase().trim()));
+
+        // Remove obsolete 50 kg ₹0 enquire placeholders on organic retail products
+        for (const ep of existingPacks) {
+          if (!keepSizes.has(ep.size.toLowerCase().trim()) && pid.startsWith('org_')) {
+            await client.query(`DELETE FROM product_packs WHERE sku = $1`, [ep.sku]);
+          }
+        }
+
+        for (let idx = 0; idx < packs.length; idx++) {
+          const [sz, mrp, sellPrice] = packs[idx];
+          const found = bySize.get(sz.toLowerCase().trim());
+          if (found) {
+            const nextStock = Number(found.stock) > 0 ? Number(found.stock) : 120;
+            await client.query(
+              `UPDATE product_packs SET price = $1, mrp = $2, stock = $3, sort_order = $4 WHERE sku = $5`,
+              [sellPrice, mrp, nextStock, idx, found.sku]
+            );
+          } else {
+            const cleanCode = sz.toUpperCase().replace(/[^A-Z0-9]+/g, '');
+            const sku = `GNX-${pid.toUpperCase()}-${cleanCode}`;
+            await client.query(
+              `INSERT INTO product_packs (sku, product_id, size, price, mrp, weight_kg, stock, sort_order)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+               ON CONFLICT (sku) DO UPDATE SET price = EXCLUDED.price, mrp = EXCLUDED.mrp, sort_order = EXCLUDED.sort_order`,
+              [sku, pid, sz, sellPrice, mrp, parseWeightKg(sz), 120, idx]
+            );
+          }
+        }
+        // Mark product as directly buyable online
+        await client.query(`UPDATE products SET enquire = FALSE WHERE id = $1`, [pid]);
+      }
+
+      // 4. Clean up all legacy duplicate products created when adding pack varieties
+      // Always preserve the 49 canonical product IDs first!
+      const canonicalIds = new Set([
+        'novel', 'mycognx', 'gold',
+        'ws_191919', 'ws_134013', 'ws_126100', 'ws_005234', 'ws_130045', 'ws_174400', 'ws_000050', 'ws_calnit', 'ws_zincchel',
+        'bf_rhizobium', 'bf_azospirillum', 'bf_azotobacter', 'bf_acetobacter', 'bf_psb', 'bf_psfb', 'bf_kmb', 'bf_zsb',
+        'bf_consortia', 'bf_ferm_liquid', 'bf_carrier_consortia', 'bio_sanjivani',
+        'kit_tom_veg', 'kit_turm_veg', 'kit_veg_veg', 'kit_cane_veg', 'kit_tom_rep', 'kit_turm_rep', 'kit_veg_rep', 'kit_cane_rep', 'kit_fruit_booster',
+        'mic_mag', 'mic_fer', 'mic_znmono', 'mic_cu', 'mic_znhepta', 'mic_boron', 'mic_silicon',
+        'org_manure', 'org_xceltrio', 'org_city', 'org_prom', 'org_pdm', 'org_ferm', 'org_maize', 'org_cane', 'org_vermi',
+      ]);
+      const knownDuplicatePrefixes = [
+        'urea_phosphate_17_44_00', 'zinc_12_edta_chelated', 'gnx_novel',
+        'zinc_solubilizing_bacteria_zsb', 'potassium_mobilizing_biofertilizer_kmb',
+        'phosphate_solubilising_fungal_bacteria', 'liquid_fermented_organic_manure',
+        'carrier_based_consortia', 'liquid_consortia', 'phosphate_solubilizing_bacteria_psb',
+        'acetobacter', 'azotobacter', 'liquid_azospirillum', 'rhizobium',
+        'potash_derived_from_molasses_pdm', 'phosphate_rich_organic_manure_prom',
+        'sugarcane_special_organic_manure', 'maize_special_organic_manure',
+        'gnx_amrut_organic_manure', 'fermented_organic_manure', 'bhumi_poshan_city_compost',
+        'gnx_xcel_trio_bio_enriched_organci_manure', 'xcel_trio_bio_enriched_organic_manure',
+      ];
+      const { rows: allProdRows } = await client.query<{ id: string; name: string; sort_order: number }>(
+        `SELECT id, name, sort_order FROM products`
+      );
+      allProdRows.sort((a, b) => {
+        const aCan = canonicalIds.has(a.id) ? 0 : 1;
+        const bCan = canonicalIds.has(b.id) ? 0 : 1;
+        if (aCan !== bCan) return aCan - bCan;
+        return Number(a.sort_order || 0) - Number(b.sort_order || 0);
+      });
+      const seenNorm = new Set<string>();
+      for (const pr of allProdRows) {
+        const norm = String(pr.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const isKnownDup = !canonicalIds.has(pr.id) && knownDuplicatePrefixes.some(pref => pr.id === pref || pr.id.startsWith(pref + '_'));
+        if (isKnownDup || (norm && seenNorm.has(norm) && !canonicalIds.has(pr.id))) {
+          await client.query(`DELETE FROM product_packs WHERE product_id = $1`, [pr.id]);
+          await client.query(`DELETE FROM products WHERE id = $1`, [pr.id]);
+        } else if (norm) {
+          seenNorm.add(norm);
+        }
+      }
+
+      const nextSetObj = {
+        ...curSetObj,
+        appliedMigrations: {
+          ...appliedMigs,
+          price_list_2026_12_19: appliedMigs['price_list_2026_12_19'] || new Date().toISOString(),
+          price_list_2026_12_19_v2: new Date().toISOString(),
+        },
+      };
+      await client.query(
+        `INSERT INTO store_settings (id, data) VALUES (1, $1::jsonb)
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`,
+        [JSON.stringify(nextSetObj)]
       );
     }
 
@@ -687,6 +818,21 @@ export async function dbGetProductById(id: string): Promise<Product | null> {
   return all.find(p => p.id === id) || null;
 }
 
+export class DuplicateProductError extends Error {
+  duplicateId: string;
+  duplicateName: string;
+  constructor(duplicateId: string, duplicateName: string) {
+    super(`A product named "${duplicateName}" already exists. Edit the existing product to update prices or add pack sizes — duplicate products are not allowed.`);
+    this.name = 'DuplicateProductError';
+    this.duplicateId = duplicateId;
+    this.duplicateName = duplicateName;
+  }
+}
+
+export function normalizeProductName(name: string): string {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 export async function dbAddProduct(input: {
   name: string;
   cat: string;
@@ -696,14 +842,51 @@ export async function dbAddProduct(input: {
   dose?: string;
   desc?: string;
   badge?: string;
+  mergeIfExists?: boolean;
   packs: { size: string; price: number; mrp?: number; stock: number }[];
 }): Promise<Product> {
   const pg = await getPg();
-  const baseId = input.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('prod_' + Date.now());
-  const existing = await dbGetProductById(baseId);
-  const id = existing ? `${baseId}_${Date.now().toString().slice(-4)}` : baseId;
+  const cleanName = String(input.name || '').trim();
+  const normName = normalizeProductName(cleanName);
+  const baseId = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('prod_' + Date.now());
+
+  // Prevent duplicate product creation by ID OR normalized name (case/space insensitive)
+  const allExisting = await dbGetProducts(true);
+  const dup = allExisting.find(p => p.id === baseId || normalizeProductName(p.name) === normName);
+  if (dup) {
+    if (input.mergeIfExists) {
+      const packMap: Record<string, { price?: number; mrp?: number; stock?: number }> = {};
+      for (const pk of (input.packs || [])) {
+        const sz = String(pk.size || '').trim();
+        if (!sz) continue;
+        packMap[sz] = {
+          price: Math.max(0, Number(pk.price) || 0),
+          mrp: pk.mrp && Number(pk.mrp) > 0 ? Number(pk.mrp) : undefined,
+          stock: Math.max(0, Math.round(pk.stock || 0)),
+        };
+      }
+      const merged = await dbUpdateProduct(dup.id, {
+        ...(input.img && input.img !== 'novel.jpg' ? { img: input.img } : {}),
+        ...(input.desc && input.desc.trim() ? { desc: input.desc.trim() } : {}),
+        packs: packMap,
+      });
+      return merged!;
+    }
+    throw new DuplicateProductError(dup.id, dup.name);
+  }
+
+  const id = baseId;
   const tax = CAT_TAX[input.cat] || { hsn: '31010099', gst: 5 };
-  const packs = input.packs?.length ? input.packs : [{ size: '1 L', price: 500, stock: 50 }];
+  const rawPacks = input.packs?.length ? input.packs : [{ size: '1 L', price: 500, stock: 50 }];
+
+  // Deduplicate pack sizes inside the same submission
+  const seenSizes = new Set<string>();
+  const packs = rawPacks.filter(pk => {
+    const k = String(pk.size || '').trim().toLowerCase();
+    if (!k || seenSizes.has(k)) return false;
+    seenSizes.add(k);
+    return true;
+  });
 
   await pg.query(
     `INSERT INTO products (
@@ -715,7 +898,7 @@ export async function dbAddProduct(input: {
       $9,$10,$11::jsonb,'liquid','[]'::jsonb,'{}'::jsonb,TRUE,0
     )`,
     [
-      id, input.name.trim(), input.cat || 'bio-fertilizer', input.img || 'novel.jpg',
+      id, cleanName, input.cat || 'bio-fertilizer', input.img || 'novel.jpg',
       input.badge || 'New', packs.every(x => Number(x.price) <= 0),
       input.desc || '',
       JSON.stringify([['All crops', input.dose || 'As recommended', 'Soil or foliar application']]),
@@ -727,11 +910,12 @@ export async function dbAddProduct(input: {
   for (let i = 0; i < packs.length; i++) {
     const pk = packs[i];
     const price = Math.max(0, Number(pk.price) || 0);
-    const mrp = pk.mrp ? Number(pk.mrp) : (price > 0 ? Math.round((price * 1.12) / 10) * 10 : null);
+    const mrp = pk.mrp && Number(pk.mrp) > 0 ? Number(pk.mrp) : (price > 0 ? Math.round((price * 1.12) / 10) * 10 : null);
+    const cleanCode = String(pk.size).toUpperCase().replace(/[^A-Z0-9]+/g, '') || String(i + 1);
     await pg.query(
       `INSERT INTO product_packs (sku, product_id, size, price, mrp, weight_kg, stock, sort_order)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [`GNX-${id.toUpperCase()}-${i + 1}`, id, pk.size.trim(), price, mrp, parseWeightKg(pk.size), Math.max(0, Math.round(pk.stock || 0)), i]
+      [`GNX-${id.toUpperCase()}-${cleanCode}`, id, pk.size.trim(), price, mrp, parseWeightKg(pk.size), Math.max(0, Math.round(pk.stock || 0)), i]
     );
   }
   return (await dbGetProductById(id))!;
@@ -741,6 +925,7 @@ export async function dbUpdateProduct(
   id: string,
   patch: {
     name?: string;
+    img?: string;
     badge?: string;
     hsn?: string;
     gstRate?: number;
@@ -748,20 +933,29 @@ export async function dbUpdateProduct(
     active?: boolean;
     enquire?: boolean;
     packs?: Record<string, { price?: number; mrp?: number; stock?: number }>;
+    addPacks?: { size: string; price: number; mrp?: number; stock: number }[];
   }
 ): Promise<Product | null> {
   const pg = await getPg();
   const cur = await dbGetProductById(id);
   if (!cur) return null;
 
+  if (patch.name !== undefined) {
+    const normNext = normalizeProductName(patch.name);
+    const allExisting = await dbGetProducts(true);
+    const dup = allExisting.find(p => p.id !== id && normalizeProductName(p.name) === normNext);
+    if (dup) throw new DuplicateProductError(dup.id, dup.name);
+  }
+
   await pg.query(
     `UPDATE products SET
-       name = $2, badge = $3, hsn = $4, gst_rate = $5,
-       description = $6, active = $7, enquire = $8
+       name = $2, img = $3, badge = $4, hsn = $5, gst_rate = $6,
+       description = $7, active = $8, enquire = $9
      WHERE id = $1`,
     [
       id,
       patch.name !== undefined ? patch.name.trim() : cur.name,
+      patch.img !== undefined && patch.img.trim() ? patch.img.trim() : cur.img,
       patch.badge !== undefined ? patch.badge.trim() : cur.badge,
       patch.hsn !== undefined ? patch.hsn.trim() : cur.hsn,
       patch.gstRate !== undefined ? Number(patch.gstRate) : cur.gstRate,
@@ -772,21 +966,95 @@ export async function dbUpdateProduct(
   );
 
   if (patch.packs) {
+    const normSz = (s: string) => s.toLowerCase().replace(/\s+/g, '').trim();
     for (const [size, pp] of Object.entries(patch.packs)) {
-      const existingPk = cur.packs.find(x => x.size === size);
-      if (!existingPk) continue;
-      await pg.query(
-        `UPDATE product_packs SET price = $2, mrp = $3, stock = $4 WHERE sku = $1`,
-        [
-          existingPk.sku,
-          pp.price !== undefined ? Math.max(0, Number(pp.price)) : existingPk.price,
-          pp.mrp !== undefined ? Math.max(0, Number(pp.mrp)) : existingPk.mrp,
-          pp.stock !== undefined ? Math.max(0, parseInt(String(pp.stock), 10) || 0) : existingPk.stock,
-        ]
-      );
+      const existingPk = cur.packs.find(x => normSz(x.size) === normSz(size));
+      if (existingPk) {
+        await pg.query(
+          `UPDATE product_packs SET price = $2, mrp = $3, stock = $4 WHERE sku = $1`,
+          [
+            existingPk.sku,
+            pp.price !== undefined ? Math.max(0, Number(pp.price)) : existingPk.price,
+            pp.mrp !== undefined ? Math.max(0, Number(pp.mrp)) : existingPk.mrp,
+            pp.stock !== undefined ? Math.max(0, parseInt(String(pp.stock), 10) || 0) : existingPk.stock,
+          ]
+        );
+      } else if (size.trim()) {
+        const price = Math.max(0, Number(pp.price || 0));
+        const mrp = pp.mrp && Number(pp.mrp) > 0 ? Number(pp.mrp) : (price > 0 ? Math.round((price * 1.12) / 10) * 10 : null);
+        const cleanCode = size.toUpperCase().replace(/[^A-Z0-9]+/g, '') || String(Date.now()).slice(-4);
+        await pg.query(
+          `INSERT INTO product_packs (sku, product_id, size, price, mrp, weight_kg, stock, sort_order)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (sku) DO UPDATE SET price = EXCLUDED.price, mrp = EXCLUDED.mrp, stock = EXCLUDED.stock`,
+          [`GNX-${id.toUpperCase()}-${cleanCode}`, id, size.trim(), price, mrp, parseWeightKg(size), Math.max(0, parseInt(String(pp.stock ?? 100), 10) || 0), cur.packs.length]
+        );
+      }
     }
   }
-  return dbGetProductById(id);
+
+  if (patch.addPacks?.length) {
+    const normSz = (s: string) => s.toLowerCase().replace(/\s+/g, '').trim();
+    const refreshed = await dbGetProductById(id);
+    const existingByNorm = new Map((refreshed?.packs || []).map(p => [normSz(p.size), p]));
+    let nextOrder = (refreshed?.packs || []).length;
+    for (const np of patch.addPacks) {
+      const sz = String(np.size || '').trim();
+      if (!sz) continue;
+      const price = Math.max(0, Number(np.price || 0));
+      const mrp = np.mrp && Number(np.mrp) > 0 ? Number(np.mrp) : (price > 0 ? Math.round((price * 1.12) / 10) * 10 : null);
+      const stock = Math.max(0, Math.round(np.stock || 0));
+      const existingPk = existingByNorm.get(normSz(sz));
+      if (existingPk) {
+        await pg.query(
+          `UPDATE product_packs SET price = $2, mrp = $3, stock = $4 WHERE sku = $1`,
+          [existingPk.sku, price, mrp ?? existingPk.mrp, stock]
+        );
+        continue;
+      }
+      const cleanCode = sz.toUpperCase().replace(/[^A-Z0-9]+/g, '') || String(nextOrder + 1);
+      await pg.query(
+        `INSERT INTO product_packs (sku, product_id, size, price, mrp, weight_kg, stock, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         ON CONFLICT (sku) DO UPDATE SET price = EXCLUDED.price, mrp = EXCLUDED.mrp, stock = EXCLUDED.stock`,
+        [`GNX-${id.toUpperCase()}-${cleanCode}`, id, sz, price, mrp, parseWeightKg(sz), stock, nextOrder++]
+      );
+      existingByNorm.set(normSz(sz), { sku: `GNX-${id.toUpperCase()}-${cleanCode}`, size: sz, price, mrp, weightKg: parseWeightKg(sz), stock });
+    }
+  }
+
+  // Keep enquire flag synced with whether any pack has a live price > 0
+  const updated = await dbGetProductById(id);
+  if (updated && patch.enquire === undefined) {
+    const shouldBeEnquire = updated.packs.every(pk => pk.price <= 0);
+    if (shouldBeEnquire !== updated.enquire) {
+      await pg.query(`UPDATE products SET enquire = $2 WHERE id = $1`, [id, shouldBeEnquire]);
+      updated.enquire = shouldBeEnquire;
+    }
+  }
+  return updated;
+}
+
+export async function dbDeleteProduct(id: string): Promise<boolean> {
+  const pg = await getPg();
+  const cur = await dbGetProductById(id);
+  if (!cur) return false;
+  await pg.query(`DELETE FROM product_packs WHERE product_id = $1`, [id]);
+  await pg.query(`DELETE FROM products WHERE id = $1`, [id]);
+  return true;
+}
+
+export async function dbDeleteProductPack(productId: string, sku: string): Promise<{ ok: boolean; error?: string; product?: Product | null }> {
+  const pg = await getPg();
+  const cur = await dbGetProductById(productId);
+  if (!cur) return { ok: false, error: 'Product not found' };
+  if (cur.packs.length <= 1) {
+    return { ok: false, error: 'Cannot remove the last pack variety. Use Delete Product to remove the entire product.' };
+  }
+  const target = cur.packs.find(pk => pk.sku === sku);
+  if (!target) return { ok: false, error: 'Pack SKU not found' };
+  await pg.query(`DELETE FROM product_packs WHERE sku = $1 AND product_id = $2`, [sku, productId]);
+  const updated = await dbGetProductById(productId);
+  return { ok: true, product: updated };
 }
 
 export async function dbAdjustStock(items: { id: string; size: string; qty: number }[], sign: -1 | 1): Promise<void> {
